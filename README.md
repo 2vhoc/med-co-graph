@@ -1,4 +1,4 @@
-# MedCoGraph: Co-occurrence GraphBank & Two-Stage Multi-Label Medical Lesion Detection
+# Medical Multi-Prototype Co-occurrence Graph: Co-occurrence GraphBank & Two-Stage Multi-Label Medical Lesion Detection
 
 [English](README.md) | [Tiếng Việt](README.vi.md)
 
