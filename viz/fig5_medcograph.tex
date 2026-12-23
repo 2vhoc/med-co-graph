@@ -1,0 +1,204 @@
+\documentclass[border=16pt, tikz]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{import}
+\subimport{./layers/}{init}
+\usetikzlibrary{3d,calc,fit,backgrounds,arrows.meta}
+
+% Colorblind-safe PlotNeuralNet palette (consistent with Figs. 3 & 4)
+\def\STwoFill{rgb:red,15;green,118;blue,110;white,110}
+\def\STwoBand{rgb:red,15;green,118;blue,110;white,20}
+\def\MgFill{rgb:red,180;green,83;blue,9;white,115}
+\def\MgBand{rgb:red,180;green,83;blue,9;white,20}
+\def\OutFill{rgb:red,21;green,128;blue,61;white,115}
+\def\OutBand{rgb:red,21;green,128;blue,61;white,20}
+\def\BgFill{rgb:red,100;green,116;blue,139;white,115}
+\def\BgBand{rgb:red,100;green,116;blue,139;white,25}
+
+\definecolor{s2Border}{HTML}{0F766E}
+\definecolor{s2Fill}{HTML}{EBF8F5}
+\definecolor{mgBorder}{HTML}{B45309}
+\definecolor{mgFill}{HTML}{FFF7E8}
+\definecolor{compBorder}{HTML}{6D28D9}
+\definecolor{compFill}{HTML}{F3E8FF}
+\definecolor{outBorder}{HTML}{15803D}
+\definecolor{outFill}{HTML}{ECFDF5}
+\definecolor{bgNodeBorder}{HTML}{64748B}
+\definecolor{bgNodeFill}{HTML}{F1F5F9}
+\definecolor{textDark}{HTML}{0F172A}
+\definecolor{textMuted}{HTML}{475569}
+\definecolor{gridLight}{HTML}{CBD5E1}
+\definecolor{emaOrange}{HTML}{C2410C}
+
+% Miniature K=5 EMA prototype bar capsule below each graph node
+\newcommand{\protobars}[3]{%
+    \begin{scope}[shift={#1}]
+        \draw[rounded corners=1.2pt, fill=white, draw=#3, line width=0.55pt]
+            (-0.46,-0.14) rectangle (0.46,0.14);
+        \foreach \i/\h in {-0.32/0.16, -0.16/0.22, 0.0/0.13, 0.16/0.20, 0.32/0.17} {
+            \fill[#2, rounded corners=0.4pt] (\i-0.045,-0.10) rectangle (\i+0.045,-0.10+\h);
+        }
+    \end{scope}
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily,
+    >=Stealth,
+    flow/.style={->, line width=1.25pt, draw=textDark, line cap=round, line join=round},
+    flowLine/.style={line width=1.25pt, draw=textDark, line cap=round, line join=round},
+    emaArr/.style={->, line width=1.25pt, dashed, draw=emaOrange, line cap=round, line join=round},
+    lbl/.style={font=\sffamily\footnotesize, text=textDark, align=center},
+    disNode/.style={
+        circle, draw=mgBorder, line width=1.15pt, fill=white,
+        minimum size=1.42cm, text=textDark, font=\sffamily\footnotesize\bfseries, align=center, inner sep=1pt
+    },
+    compNode/.style={
+        circle, draw=compBorder, line width=1.35pt, fill=compFill,
+        minimum size=1.58cm, text=compBorder, font=\sffamily\footnotesize\bfseries, align=center, inner sep=1pt
+    },
+    bgNode/.style={
+        circle, draw=bgNodeBorder, dashed, line width=1.05pt, fill=bgNodeFill,
+        minimum size=1.24cm, text=bgNodeBorder, font=\sffamily\footnotesize\bfseries, align=center, inner sep=1pt
+    },
+    edgeSec/.style={<->, thin, draw=textMuted!65},
+    edgeCo/.style={<->, very thick, draw=mgBorder},
+    edgeComp/.style={<->, very thick, draw=compBorder}
+]
+
+% ============================================================
+% 1. LEFT: 3D Volumetric Feature, Projection & Cosine Match Tensors
+% ============================================================
+\pic[shift={(0, 0, 0)}] at (0,0,0) {Box={
+    name=featH, caption=, fill=\STwoFill,
+    height=15, width=2.2, depth=5, opacity=0.78
+}};
+\node[lbl] (featLbl) at ($(featH-south |- featH-nearsouthwest)+(0, -0.58)$)
+    {\textbf{RoI Feature}\\[-1pt]$h \in \mathbb{R}^{512}$};
+
+\pic[shift={(2.25, 0, 0)}] at (featH-east) {RightBandedBox={
+    name=projZ, caption=, fill=\STwoFill, bandfill=\STwoBand,
+    height=12, width={2.0,1.6}, depth=5, opacity=0.80, bandopacity=0.88
+}};
+\node[lbl] (projLbl) at ($(projZ-south |- projZ-nearsouthwest)+(0, -0.58)$)
+    {\textbf{Projection}\\[-1pt]{\scriptsize\color{textMuted} Linear+LN+GELU}\\[-1pt]$z \in \mathbb{R}^{256}$};
+
+\pic[shift={(2.25, 0, 0)}] at (projZ-east) {RightBandedBox={
+    name=cosBox, caption=, fill=\MgFill, bandfill=\MgBand,
+    height=11, width={1.8,1.8}, depth=10, opacity=0.82, bandopacity=0.90
+}};
+\node[lbl] (cosLbl) at ($(cosBox-south |- cosBox-nearsouthwest)+(0, -0.58)$)
+    {\textbf{Cosine Match}\\[-1pt]{\scriptsize\color{textMuted} vs.\ $K{=}5$ protos}\\[-1pt]{\scriptsize $\langle\hat{z},\hat{p}_{v,k}\rangle$}};
+
+% ============================================================
+% 2. CENTER: Co-occurrence Graph G = (V, E) with Composite Node C_AB
+% ============================================================
+\node[rounded corners=8pt, draw=mgBorder, line width=1.15pt, fill=mgFill!65!white,
+      minimum width=8.75cm, minimum height=7.05cm] (gPanel) at (13.05, 0) {};
+\node[font=\sffamily\small\bfseries, text=mgBorder, fill=mgFill!65!white, inner xsep=6pt]
+    at (gPanel.north) {Co-occurrence Graph $\mathcal{G} = (\mathcal{V}, \mathcal{E})$};
+
+\node[disNode]  (nCon) at (10.50,  1.95) {Consol.};
+\node[disNode]  (nEff) at (10.50, -1.45) {Effus.};
+\node[disNode]  (nAte) at (14.25,  1.95) {Atelect.};
+\node[disNode]  (nFib) at (14.25, -1.45) {Fibrosis};
+\node[compNode] (nCab) at (12.38,  0.25) {$C_{AB}$\\[-1pt]{\scriptsize Consol.+Effus.}};
+\node[bgNode]   (nBg)  at (16.05,  0.25) {BG};
+
+% K=5 EMA prototype bars cleanly underneath every node
+\protobars{($(nCon.south)+(0,-0.24)$)}{mgBorder!80}{mgBorder}
+\protobars{($(nEff.south)+(0,-0.24)$)}{mgBorder!80}{mgBorder}
+\protobars{($(nAte.south)+(0,-0.24)$)}{mgBorder!80}{mgBorder}
+\protobars{($(nFib.south)+(0,-0.24)$)}{mgBorder!80}{mgBorder}
+\protobars{($(nCab.south)+(0,-0.24)$)}{compBorder!80}{compBorder}
+\protobars{($(nBg.south)+(0,-0.24)$)}{bgNodeBorder!70}{bgNodeBorder}
+
+% Clean non-overlapping edges
+\draw[edgeSec] (nCon) -- (nAte);
+\draw[edgeSec] (nEff) -- (nFib);
+\draw[edgeSec] ($(nAte.south)+(0,-0.40)$) -- (nFib.north);
+\draw[edgeSec, dashed] (nAte) -- (nBg);
+\draw[edgeSec, dashed] (nFib) -- (nBg);
+
+\draw[edgeCo] ($(nCon.south)+(0,-0.40)$) --
+    node[midway, left=4pt, font=\sffamily\scriptsize\bfseries, text=mgBorder, fill=mgFill!65!white, inner sep=1.5pt] {co-occur}
+    (nEff.north);
+\draw[edgeComp] (nCon) -- (nCab);
+\draw[edgeComp] (nEff) -- (nCab);
+
+\node[rounded corners=3pt, draw=mgBorder!70, fill=white, inner xsep=9pt, inner ysep=4pt,
+      font=\sffamily\footnotesize] (adjEq) at (13.05, -2.92)
+    {$\tilde{A} = (1 - \lambda)\,A_{\text{prior}} + \lambda\,\mathrm{Attn}$};
+\node[font=\sffamily\scriptsize\itshape, text=textMuted] at (16.05, -1.45) {$\dots$ (23 nodes)};
+
+% ============================================================
+% 3. RIGHT: 3D Volumetric 2x GAT Stack & Dual Sigmoid Readout Cubes
+% ============================================================
+\pic[shift={(2.0, 0, 0)}] at (gPanel.east) {RightBandedBox={
+    name=gat1, caption=, fill=\MgFill, bandfill=\MgBand,
+    height=13, width={2.2,2.2}, depth=8, opacity=0.84, bandopacity=0.92
+}};
+\node[lbl] (gatLbl) at ($(gat1-south |- gat1-nearsouthwest)+(0, -0.58)$)
+    {\textbf{2$\times$ GAT Layers}\\[-1pt]{\scriptsize\color{textMuted} Message Passing}\\[-1pt]{\scriptsize over $\tilde{A}$ ($d{=}128$)}};
+
+\pic[shift={(2.65, 2.05, 0)}] at (gat1-east) {RightBandedBox={
+    name=pCls, caption=, fill=\OutFill, bandfill=\OutBand,
+    height=8, width={2.2,1.2}, depth=5, opacity=0.84, bandopacity=0.92
+}};
+\node[lbl] (pClsLbl) at ($(pCls-south |- pCls-nearsouthwest)+(0, -0.48)$)
+    {\textbf{Multi-Label Head}\\[-1pt]$p_{\text{cls}} = \sigma(z_{\text{cls}})$};
+
+\pic[shift={(2.65, -2.05, 0)}] at (gat1-east) {RightBandedBox={
+    name=pBg, caption=, fill=\BgFill, bandfill=\BgBand,
+    height=6, width={2.2,1.2}, depth=5, opacity=0.82, bandopacity=0.90
+}};
+\node[lbl] (pBgLbl) at ($(pBg-south |- pBg-nearsouthwest)+(0, -0.48)$)
+    {\textbf{Background Head}\\[-1pt]$p_{\text{bg}} = \sigma(z_{\text{bg}})$};
+
+% ============================================================
+% 4. CLEAN ORTHOGONAL ARROWS + NO-GRAD EMA LOOP
+% ============================================================
+\draw[flow] (featH-east) -- (projZ-west);
+\draw[flow] (projZ-east) -- (cosBox-west)
+    node[midway, above=3pt, font=\sffamily\scriptsize] {$\hat{z}$};
+\draw[flow] (cosBox-east) -- (gPanel.west)
+    node[pos=0.58, above=4pt, font=\sffamily\scriptsize] {node sims};
+\draw[flow] (gPanel.east) -- (gat1-west);
+
+% Split to Dual Sigmoid Heads
+\coordinate (outBus) at ($(gat1-east)!0.48!(pCls-west |- gat1-east)$);
+\draw[flowLine] (gat1-east) -- (outBus);
+\draw[flow] (outBus) |- (pCls-west);
+\draw[flow] (outBus) |- (pBg-west);
+
+% No-Grad EMA Update loop routed cleanly underneath projLbl and gPanel
+\coordinate (emaY) at (0, -4.95);
+\draw[emaArr] (projLbl.south) -- (projLbl.south |- emaY)
+    -- node[midway, below=4pt, font=\sffamily\scriptsize\bfseries, text=emaOrange]
+       {No-Grad EMA Update: $\mathbf{p}_{v,k} \leftarrow \mu\,\mathbf{p}_{v,k} + (1 - \mu)\,\bar{\mathbf{z}}_{v,k}\quad (\mu = 0.99,\;\text{train only})$}
+       (gPanel.south |- emaY)
+    -- (gPanel.south);
+
+% ============================================================
+% 5. TOP LEGEND BAR (Centered Over Entire Diagram)
+% ============================================================
+\coordinate (figMid) at ($(featLbl.west |- 0,0)!0.5!(pClsLbl.east |- 0,0)$);
+\node[rounded corners=4pt, draw=gridLight, fill=white, inner xsep=11pt, inner ysep=5.5pt]
+    at ($(figMid |- gPanel.north)+(0, 1.05)$) {%
+    \begin{tabular}{@{}c@{\hspace{11pt}}c@{\hspace{11pt}}c@{\hspace{11pt}}c@{\hspace{11pt}}c@{\hspace{11pt}}c@{}}
+        \tikz[baseline=-0.5ex]\draw[fill=white,draw=mgBorder,line width=0.95pt] (0,0) circle (0.13);\ \scriptsize\textsf{Disease Node} &
+        \tikz[baseline=-0.5ex]\draw[fill=compFill,draw=compBorder,line width=1.05pt] (0,0) circle (0.13);\ \scriptsize\textsf{Composite ($C_{AB}$)} &
+        \tikz[baseline=-0.5ex]\draw[fill=bgNodeFill,draw=bgNodeBorder,dashed,line width=0.9pt] (0,0) circle (0.13);\ \scriptsize\textsf{BG Node} &
+        \tikz[baseline=-0.5ex]{%
+            \draw[rounded corners=0.8pt,fill=white,draw=mgBorder,line width=0.5pt] (0,-0.08) rectangle (0.44,0.10);
+            \foreach \x/\h in {0.06/0.11,0.14/0.14,0.22/0.09,0.30/0.13,0.38/0.11}
+                \fill[mgBorder!80] (\x-0.025,-0.06) rectangle (\x+0.025,-0.06+\h);
+        }\ \scriptsize\textsf{$K{=}5$ Prototypes} &
+        \tikz[baseline=-0.5ex]\draw[<->,>=Stealth,thick,draw=mgBorder] (0,0.02) -- (0.62,0.02);\ \scriptsize\textsf{Co-occurrence} &
+        \tikz[baseline=-0.5ex]\draw[->,>=Stealth,dashed,thick,draw=emaOrange] (0,0.02) -- (0.60,0.02);\ \scriptsize\textsf{EMA (no grad)}
+    \end{tabular}%
+};
+
+\end{tikzpicture}
+\end{document}

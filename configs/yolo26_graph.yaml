@@ -1,0 +1,60 @@
+project:
+  name: "yolo26m_graphbank"
+  seed: 42
+  output_dir: "outputs/yolo26_graph"
+  drive_backup_dir: "/content/drive/MyDrive/yolo26_graphbank_runs/chestx_det10"
+
+data:
+  root_dir: "/content/chestx_det10"
+  train_images_dir: "train_data/train"
+  val_images_dir: "train_data/train"
+  test_images_dir: "test_data/test"
+  train_coco_json: "annotations/train_coco.json"
+  val_coco_json: "annotations/val_coco.json"
+  test_coco_json: "annotations/test_coco.json"
+
+model:
+  weights_path: "yolo26m.pt"
+  img_size: 1024
+  freeze_yolo: true
+  feat_dim: 512
+  fpn_dim: 256
+  max_proposals_per_img: 150
+  proposal_conf_thresh: 0.01
+  graph_bank:
+    num_prototypes: 5
+    proj_dim: 256
+    gnn_dim: 128
+    num_heads: 4
+    gnn_layers: 2
+    ema_momentum: 0.99
+    proto_temp: 0.10
+    init_gate: 0.25
+    dropout: 0.20
+    include_background: true
+    overlap_iou: 0.30
+    max_composite_nodes: 16
+    min_pair_count: 5
+    image_level_weight: 0.15
+
+train:
+  epochs: 25
+  patience: 8
+  batch_size: 8
+  num_workers: 2
+  lr: 1.5e-4
+  weight_decay: 1.0e-3
+  amp: true
+  grad_clip: 5.0
+  warm_start_batches: 50
+  contrastive_weight: 0.15
+  contrastive_temp: 0.10
+  diversity_weight: 0.02
+  focal_gamma: 1.5
+
+eval:
+  score_thresh: 0.01
+  score_thresh_pr: 0.25
+  iou_thresh_pr: 0.50
+  nms_iou: 0.60
+  max_det: 300

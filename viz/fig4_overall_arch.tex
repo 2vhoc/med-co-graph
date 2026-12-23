@@ -1,0 +1,289 @@
+\documentclass[border=16pt, tikz]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{import}
+\subimport{./layers/}{init}
+\usetikzlibrary{3d,calc,fit,backgrounds,arrows.meta}
+
+% Colorblind-safe academic PlotNeuralNet palette
+\def\SOneFill{rgb:red,43;green,91;blue,132;white,110}
+\def\SOneBand{rgb:red,43;green,91;blue,132;white,20}
+\def\RoiFill{rgb:red,100;green,116;blue,139;white,115}
+\def\STwoFill{rgb:red,15;green,118;blue,110;white,110}
+\def\STwoBand{rgb:red,15;green,118;blue,110;white,20}
+\def\MgFill{rgb:red,180;green,83;blue,9;white,115}
+\def\MgBand{rgb:red,180;green,83;blue,9;white,20}
+\def\OutFill{rgb:red,21;green,128;blue,61;white,115}
+\def\OutBand{rgb:red,21;green,128;blue,61;white,20}
+\def\WbfBall{rgb:red,43;green,91;blue,132}
+\def\EnsBall{rgb:red,15;green,118;blue,110}
+
+\definecolor{s1Border}{HTML}{2B5B84}
+\definecolor{s1Fill}{HTML}{EEF4FA}
+\definecolor{s2Border}{HTML}{0F766E}
+\definecolor{s2Fill}{HTML}{EBF8F5}
+\definecolor{mgBorder}{HTML}{B45309}
+\definecolor{mgFill}{HTML}{FFF7E8}
+\definecolor{outBorder}{HTML}{15803D}
+\definecolor{outFill}{HTML}{ECFDF5}
+\definecolor{roiBorder}{HTML}{64748B}
+\definecolor{roiFill}{HTML}{F8FAFC}
+\definecolor{textDark}{HTML}{0F172A}
+\definecolor{textMuted}{HTML}{475569}
+\definecolor{gridLight}{HTML}{CBD5E1}
+\definecolor{boxA}{HTML}{2B5B84}
+\definecolor{boxB}{HTML}{B45309}
+
+% NNTikZ-style compact 2D schematic graph icon for MedCoGraph (no box clutter)
+\newcommand{\medcographIcon}[2]{% #1 = node name, #2 = center coordinate
+    \node[rounded corners=5pt, draw=mgBorder, line width=1.05pt, fill=mgFill!60!white,
+          minimum width=2.45cm, minimum height=2.15cm] (#1) at #2 {};
+    \begin{scope}[shift={(#1.center)}]
+        % Edges (NNTikZ style: thin neutral perimeter, thick accent co-occurrence & composite)
+        \draw[draw=gray!75, line width=0.75pt] (-0.68, 0.56) -- (0.68, 0.56) -- (0.68, -0.56) -- (-0.68, -0.56);
+        \draw[draw=mgBorder, line width=1.20pt] (-0.68, 0.56) -- (-0.68, -0.56);
+        \draw[draw=mgBorder, line width=1.10pt] (-0.68, 0.56) -- (0, 0) -- (-0.68, -0.56);
+        \draw[draw=gray!75, line width=0.70pt, dashed] (0.68, 0.56) -- (0, 0) -- (0.68, -0.56);
+        % 4 disease / context nodes (monochrome NNTikZ style)
+        \node[circle, draw=textDark, line width=0.85pt, fill=white, minimum size=0.34cm, inner sep=0pt] at (-0.68,  0.56) {};
+        \node[circle, draw=textDark, line width=0.85pt, fill=white, minimum size=0.34cm, inner sep=0pt] at (-0.68, -0.56) {};
+        \node[circle, draw=textDark, line width=0.85pt, fill=white, minimum size=0.34cm, inner sep=0pt] at ( 0.68,  0.56) {};
+        \node[circle, draw=textDark, line width=0.85pt, fill=white, minimum size=0.34cm, inner sep=0pt] at ( 0.68, -0.56) {};
+        % Central highlighted composite node (C_AB)
+        \node[circle, draw=mgBorder, line width=1.15pt, fill=gray!30, minimum size=0.44cm, inner sep=0pt] at (0, 0) {};
+    \end{scope}
+    \node[lbl, anchor=north] (#1Lbl) at ($(#1.south)+(0, -0.22)$)
+        {\textbf{MedCoGraph}\\[-1pt]{\scriptsize\color{mgBorder} $K{=}5$, $2\times$GAT}};
+}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily,
+    >=Stealth,
+    flow/.style={->, line width=1.25pt, draw=textDark, line cap=round, line join=round},
+    flowLine/.style={line width=1.25pt, draw=textDark, line cap=round, line join=round},
+    skipArr/.style={->, line width=1.35pt, dashed, draw=s1Border, line cap=round, line join=round},
+    lbl/.style={font=\sffamily\footnotesize, text=textDark, align=center},
+    stageBox/.style 2 args={rounded corners=7pt, draw=#1, dashed, line width=1.05pt, fill=#2},
+    stageTitle/.style={font=\sffamily\small\bfseries, text=#1, inner xsep=4pt, inner ysep=1pt}
+]
+
+% ============================================================
+% 1. INPUT IMAGE (3D X-ray Plane)
+% ============================================================
+\begin{scope}[shift={(-2.45,0,0)}, canvas is zy plane at x=0]
+    \fill[black!86] (-1.55,-1.55) rectangle (1.55,1.55);
+    \draw[white!75, line width=0.9pt] (-1.55,-1.55) rectangle (1.55,1.55);
+    \fill[black!55] (-0.52,0.10) ellipse (0.42 and 0.95);
+    \fill[black!55] ( 0.52,0.10) ellipse (0.42 and 0.95);
+    \draw[white!45, line width=0.65pt] (0,-0.98) -- (0,1.12);
+    \foreach \ry in {0.72,0.30,-0.12,-0.54} {
+        \draw[white!32, line width=0.55pt] (-0.96,\ry+0.12) to[bend left=18] (0,\ry) to[bend left=18] (0.96,\ry+0.12);
+    }
+\end{scope}
+\node[lbl] (inpLbl) at (-2.45, -2.50) {\textbf{Input Image}\\[-1pt]{\scriptsize\color{textMuted} Medical X-ray / MRI}};
+
+% ============================================================
+% 2. STAGE 1: Dual-Family Detectors (Models 1, 2 -> Model 3 WBF)
+% ============================================================
+\pic[shift={(1.55, 2.75, 0)}] at (0,0,0) {RightBandedBox={
+    name=m1, caption=, fill=\SOneFill, bandfill=\SOneBand,
+    height=10.5, width={2.1,2.1}, depth=10.5, opacity=0.80, bandopacity=0.90
+}};
+\node[lbl] (m1Lbl) at ($(m1-south |- m1-nearsouthwest)+(0, -0.58)$)
+    {\textbf{Model 1: YOLO26m}\\[-1pt]{\scriptsize\color{textMuted} One-stage $\mid$ 21.8M}};
+
+\pic[shift={(1.55, -2.75, 0)}] at (0,0,0) {RightBandedBox={
+    name=m2, caption=, fill=\SOneFill, bandfill=\SOneBand,
+    height=10.5, width={2.1,2.1}, depth=10.5, opacity=0.80, bandopacity=0.90
+}};
+\node[lbl] (m2Lbl) at ($(m2-south |- m2-nearsouthwest)+(0, -0.58)$)
+    {\textbf{Model 2: Faster R-CNN}\\[-1pt]{\scriptsize\color{textMuted} R50-FPN v2 $\mid$ 43.3M}};
+
+\pic[shift={(3.25, 0, 0)}] at ($(m1-east)!0.5!(m2-east)$) {Ball={
+    name=m3, fill=\WbfBall, opacity=0.82, radius=3.3, logo=\scalebox{0.31}{\textcolor{white}{\textbf{WBF}}}
+}};
+\node[lbl] (m3Lbl) at ($(m3-south)+(0, -0.78)$)
+    {\textbf{Model 3: WBF}\\[-1pt]{\scriptsize\color{textMuted} Cross-family merge}\\[-1pt]{\scriptsize $\{b_i\},\, p_{\text{det}}$}};
+
+\begin{scope}[on background layer]
+    \node[stageBox={s1Border}{s1Fill},
+          fit=(m1-farnorthwest)(m1-nearsouthwest)(m1Lbl)(m2-farnorthwest)(m2-nearsouthwest)(m2Lbl)(m3-east)(m3Lbl),
+          inner xsep=18pt, inner ysep=20pt] (s1Box) {};
+\end{scope}
+\node[stageTitle=s1Border, anchor=south west] (s1Title)
+    at ($(s1Box.north west)+(0.15, 0.22)$) {Stage 1: Dual-Family Detectors};
+
+% ============================================================
+% 3. MULTI-CUE RoI EXTRACTION (Generous vertical separation -> zero label overlap)
+% ============================================================
+\pic[shift={(3.45, 3.15, 0)}] at (m3-east) {Box={
+    name=c1, caption=, fill=\RoiFill,
+    height=7.5, width=2.8, depth=7.5, opacity=0.78
+}};
+\node[lbl] (c1Lbl) at ($(c1-south |- c1-nearsouthwest)+(0, -0.46)$) {\textbf{1.35$\times$ Crop}};
+
+\pic[shift={(3.45, 0.0, 0)}] at (m3-east) {Box={
+    name=c2, caption=, fill=\RoiFill,
+    height=7.5, width=2.8, depth=7.5, opacity=0.78
+}};
+\node[lbl] (c2Lbl) at ($(c2-south |- c2-nearsouthwest)+(0, -0.46)$) {\textbf{Global View}};
+
+\pic[shift={(3.45, -3.15, 0)}] at (m3-east) {Box={
+    name=c3, caption=, fill=\RoiFill,
+    height=7.5, width=2.8, depth=7.5, opacity=0.78
+}};
+\node[lbl] (c3Lbl) at ($(c3-south |- c3-nearsouthwest)+(0, -0.46)$) {\textbf{8D Geo-MLP}};
+
+\begin{scope}[on background layer]
+    \node[rounded corners=6pt, draw=roiBorder, line width=0.95pt, fill=roiFill,
+          fit=(c1-farnorthwest)(c1-farnortheast)(c1Lbl)(c3-nearsouthwest)(c3-nearsoutheast)(c3Lbl),
+          inner xsep=15pt, inner ysep=16pt] (roiBox) {};
+\end{scope}
+\node[font=\sffamily\footnotesize\bfseries, text=textMuted, anchor=south, inner xsep=4pt] (roiTitle)
+    at ($(roiBox.north)+(0, 0.20)$) {Multi-Cue RoI};
+
+% ============================================================
+% 4. STAGE 2: Multi-Backbone Ensemble + MedCoGraph (generous spacing)
+% ============================================================
+\pic[shift={(3.55, 4.10, 0)}] at (c2-east) {RightBandedBox={
+    name=bb1, caption=, fill=\STwoFill, bandfill=\STwoBand,
+    height=9, width={2.0,2.3}, depth=9, opacity=0.80, bandopacity=0.90
+}};
+\node[lbl] (bb1Lbl) at ($(bb1-south |- bb1-nearsouthwest)+(0, -0.52)$)
+    {\textbf{ConvNeXt-Base}\\[-1pt]{\scriptsize\color{textMuted} $320^2 \mid 89.5$M}};
+
+\pic[shift={(3.55, 0.0, 0)}] at (c2-east) {RightBandedBox={
+    name=bb2, caption=, fill=\STwoFill, bandfill=\STwoBand,
+    height=9, width={2.0,2.3}, depth=9, opacity=0.80, bandopacity=0.90
+}};
+\node[lbl] (bb2Lbl) at ($(bb2-south |- bb2-nearsouthwest)+(0, -0.52)$)
+    {\textbf{Swin-Base}\\[-1pt]{\scriptsize\color{textMuted} $224^2 \mid 88.7$M}};
+
+\pic[shift={(3.55, -4.10, 0)}] at (c2-east) {RightBandedBox={
+    name=bb3, caption=, fill=\STwoFill, bandfill=\STwoBand,
+    height=9, width={2.0,2.3}, depth=9, opacity=0.80, bandopacity=0.90
+}};
+\node[lbl] (bb3Lbl) at ($(bb3-south |- bb3-nearsouthwest)+(0, -0.52)$)
+    {\textbf{CLIP ViT-Base}\\[-1pt]{\scriptsize\color{textMuted} $224^2 \mid 87.5$M}};
+
+% 3 parallel MedCoGraph schematic graph icons (NNTikZ style)
+\medcographIcon{mg1}{($(bb1-east)+(3.35, 0, 0)$)}
+\medcographIcon{mg2}{($(bb2-east)+(3.35, 0, 0)$)}
+\medcographIcon{mg3}{($(bb3-east)+(3.35, 0, 0)$)}
+
+\begin{scope}[on background layer]
+    \node[stageBox={s2Border}{s2Fill},
+          fit=(bb1-farnorthwest)(bb1Lbl)(bb3-nearsouthwest)(bb3Lbl)(mg1.north east)(mg3.south east)(mg3Lbl),
+          inner xsep=20pt, inner ysep=24pt] (s2Box) {};
+\end{scope}
+\node[stageTitle=s2Border, anchor=south] (s2Title)
+    at ($(s2Box.north)+(0, 0.22)$) {Stage 2: Multi-Backbone Ensemble + MedCoGraph};
+\node[font=\sffamily\scriptsize\itshape, text=mgBorder, fill=s2Fill, inner xsep=6pt]
+    at (s2Box.south) {Detailed MedCoGraph architecture shown in Fig.~8};
+
+% ============================================================
+% 5. ENSEMBLE, SCORE FUSION & OUTPUT
+% ============================================================
+\pic[shift={(2.9, 0, 0)}] at (mg2.east) {Ball={
+    name=ens, fill=\EnsBall, opacity=0.82, radius=3.0, logo=\scalebox{0.46}{\textcolor{white}{$\boldsymbol{\Sigma}$}}
+}};
+\node[lbl] (ensLbl) at ($(ens-south)+(0, -0.78)$)
+    {\textbf{Weighted}\\[-1pt]\textbf{Ensemble}\\[-1pt]{\scriptsize $p_{\text{ens}},\, p_{\text{bg}}$}};
+
+\pic[shift={(2.65, 0, 0)}] at (ens-east) {RightBandedBox={
+    name=fuse, caption=, fill=\OutFill, bandfill=\OutBand,
+    height=10.5, width={2.3,1.5}, depth=10.5, opacity=0.82, bandopacity=0.92
+}};
+\node[lbl] (fuseLbl) at ($(fuse-south |- fuse-nearsouthwest)+(0, -0.58)$)
+    {\textbf{Score Fusion}\\[-1pt]\textbf{+ Per-Class NMS}\\[-1pt]{\scriptsize $p_{\text{det}},\, p_{\text{ens}}$}};
+
+% Output 3D X-ray (anchored directly to fuse-east)
+\coordinate (outCenter) at ($(fuse-east)+(3.05, 0, 0)$);
+\begin{scope}[shift={(outCenter)}, canvas is zy plane at x=0]
+    \fill[black!86] (-1.55,-1.55) rectangle (1.55,1.55);
+    \draw[outBorder, line width=1.15pt] (-1.55,-1.55) rectangle (1.55,1.55);
+    \fill[black!55] (-0.52,0.10) ellipse (0.42 and 0.95);
+    \fill[black!55] ( 0.52,0.10) ellipse (0.42 and 0.95);
+    \draw[white!40, line width=0.6pt] (0,-0.98) -- (0,1.12);
+    \foreach \ry in {0.72,0.30,-0.12,-0.54} {
+        \draw[white!28, line width=0.5pt] (-0.96,\ry+0.12) to[bend left=18] (0,\ry) to[bend left=18] (0.96,\ry+0.12);
+    }
+    \draw[boxA!80!white, line width=1.35pt] (-0.95,-0.18) rectangle (0.30,0.92);
+    \draw[boxB!90!white, line width=1.35pt, dashed] (-0.65,-0.42) rectangle (0.58,0.68);
+\end{scope}
+\node[lbl] (outLbl) at ($(outCenter)+(0, -2.50)$) {\textbf{\color{outBorder} Multi-Label}\\[-1pt]{\scriptsize\color{textMuted} Overlapping Detections}};
+
+% ============================================================
+% 6. CLEAN ORTHOGONAL ARROWS (100% HORIZONTAL/VERTICAL, EXACT ANCHORS)
+% ============================================================
+% Input -> Model 1 & Model 2 bus (between Input and s1Box)
+\coordinate (inBus) at ($(s1Box.west |- 0,0)+(-0.62, 0)$);
+\draw[flowLine] (-1.80, 0) -- (inBus);
+\draw[flow] (inBus) |- (m1-west);
+\draw[flow] (inBus) |- (m2-west);
+
+% Model 1 & Model 2 -> WBF Ball
+\coordinate (m3Bus) at ($(m3-west)+(-1.05, 0)$);
+\draw[flowLine] (m1-east) -| (m3Bus);
+\draw[flowLine] (m2-east) -| (m3Bus);
+\draw[flow] (m3Bus) -- (m3-west);
+
+% WBF -> Multi-Cue RoI (strictly horizontal at y=0)
+\draw[flow] (m3-east) -- (m3-east -| roiBox.west);
+
+% Multi-Cue RoI -> 3 Backbones (strictly horizontal at y=0)
+\coordinate (bbBus) at ($(roiBox.east |- bb2-west)!0.50!(bb2-west)$);
+\draw[flowLine] (roiBox.east |- bb2-west) -- (bbBus);
+\draw[flow] (bbBus) |- (bb1-west);
+\draw[flow] (bbBus) -- (bb2-west);
+\draw[flow] (bbBus) |- (bb3-west);
+
+% Backbones -> MedCoGraph (NNTikZ graph nodes)
+\draw[flow] (bb1-east) -- (mg1.west);
+\draw[flow] (bb2-east) -- (mg2.west);
+\draw[flow] (bb3-east) -- (mg3.west);
+
+% MedCoGraph -> Weighted Ensemble Ball (bus cleanly in open gap right of s2Box)
+\coordinate (ensBus) at ($(s2Box.east |- 0,0)!0.48!(ens-west)$);
+\draw[flowLine] (mg1.east) -| (ensBus);
+\draw[flowLine] (mg2.east) -- (ensBus);
+\draw[flowLine] (mg3.east) -| (ensBus);
+\draw[flow] (ensBus) -- (ens-west);
+
+% Ensemble -> Score Fusion -> Output (strictly horizontal)
+\draw[flow] (ens-east) -- (fuse-west)
+    node[midway, above=3pt, font=\sffamily\scriptsize] {$p_{\text{ens}}$};
+\draw[flow] (fuse-east) -- ($(outCenter)+(-0.85, 0)$);
+
+% High-clearance Skip Connection: Model 3 (WBF) -> Score Fusion (completely clears raised Stage 2 title)
+\coordinate (skipTop) at ($(s2Title.north)+(0, 1.00)$);
+\draw[skipArr] (m3-north) -- (m3-north |- skipTop)
+    -- node[midway, above=4pt, font=\sffamily\scriptsize\bfseries, text=s1Border]
+       {Proposals $\{b_i\},\, p_{\text{det}}$ (Skip Connection)}
+       (fuse-north |- skipTop)
+    -- (fuse-north);
+
+% ============================================================
+% 7. TOP LEGEND BAR (Centered Over Entire Diagram)
+% ============================================================
+\coordinate (figMid) at ($(inpLbl.west |- 0,0)!0.5!(outLbl.east |- 0,0)$);
+\node[rounded corners=4pt, draw=gridLight, fill=white, inner xsep=12pt, inner ysep=6pt]
+    at ($(figMid |- skipTop)+(0, 1.20)$) {%
+    \begin{tabular}{@{}c@{\hspace{14pt}}c@{\hspace{14pt}}c@{\hspace{14pt}}c@{\hspace{14pt}}c@{}}
+        \tikz[baseline=-0.5ex]\draw[fill=s1Fill,draw=s1Border,line width=0.85pt,rounded corners=1.5pt] (0,-0.11) rectangle (0.36,0.15);\ \scriptsize\textsf{Stage 1 (Models 1--3)} &
+        \tikz[baseline=-0.5ex]\draw[fill=s2Fill,draw=s2Border,line width=0.85pt,rounded corners=1.5pt] (0,-0.11) rectangle (0.36,0.15);\ \scriptsize\textsf{Multi-Backbone Ensemble} &
+        \tikz[baseline=-0.5ex]{%
+            \draw[draw=mgBorder,line width=0.8pt] (0,0.09)--(0,-0.07)--(0.19,0.01)--cycle;
+            \filldraw[fill=white,draw=textDark,line width=0.55pt] (0,0.09) circle (0.048);
+            \filldraw[fill=white,draw=textDark,line width=0.55pt] (0,-0.07) circle (0.048);
+            \filldraw[fill=gray!30,draw=mgBorder,line width=0.65pt] (0.19,0.01) circle (0.056);
+        }\ \scriptsize\textsf{MedCoGraph} &
+        \tikz[baseline=-0.5ex]\draw[fill=outFill,draw=outBorder,line width=0.85pt,rounded corners=1.5pt] (0,-0.11) rectangle (0.36,0.15);\ \scriptsize\textsf{Fusion / Output} &
+        \tikz[baseline=-0.5ex]\draw[->,>=Stealth,dashed,line width=1.05pt,draw=s1Border] (0,0.02) -- (0.62,0.02);\ \scriptsize\textsf{Skip ($p_{\text{det}}$)}
+    \end{tabular}%
+};
+
+\end{tikzpicture}
+\end{document}

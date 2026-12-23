@@ -1,0 +1,74 @@
+project:
+  name: "xray_netbank_grpo"
+  seed: 42
+  output_dir: "outputs"
+
+data:
+  root_dir: "data_root"
+  train_images_dir: "train_data/train"
+  test_images_dir: "test_data/test"
+  train_coco_json: "annotations/train_coco.json"
+  val_coco_json: "annotations/val_coco.json"
+  test_coco_json: "annotations/test_coco.json"
+  val_ratio: 0.20
+  image_min_size: 512
+  image_max_size: 800
+  num_workers: 2
+
+model:
+  backbone: "fasterrcnn_resnet50_fpn_v2"
+  pretrained_backbone: true
+  trainable_backbone_layers: 3
+  freeze_regression_in_stage1: false
+  freeze_regression_in_stage2: true
+  roi_feat_dim: 1024
+  bank:
+    enabled: true
+    num_sub_vectors: 4               # K morphology vectors per class
+    proj_dim: 256
+    num_heads: 4
+    ema_momentum: 0.99               # EMA update for class-level vectors B_class
+    alpha: 0.20                      # Fixed scalar alpha in h' = h + alpha * f(h, B)
+    include_background: true
+
+stage1:
+  mode: "bank"                       # "baseline" or "bank"
+  epochs: 12
+  batch_size: 4
+  grad_accum_steps: 1
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  amp: true
+  contrastive_weight: 0.5
+  contrastive_temp: 0.1
+  fg_iou_threshold: 0.65
+  bg_iou_threshold: 0.30
+  warmup_epochs: 1
+
+stage2_grpo:
+  enabled: true
+  epochs: 6
+  batch_size: 4
+  lr: 5.0e-5
+  amp: true
+  group_size: 8
+  sample_temp: 1.5
+  clip_eps: 0.2
+  kl_beta: 0.05
+  inner_steps: 2
+  hard_roi_per_image: 64
+  iou_match_threshold: 0.5
+  reward:
+    correct_fg: 1.5
+    correct_bg: 0.5
+    wrong_fg_to_fg: -3.0
+    missed_fg_to_bg: -3.5
+    false_pos_bg_to_fg: -1.8
+    bank_consistency_weight: 0.4
+    rare_class_boost: true
+
+eval:
+  score_threshold: 0.05
+  nms_iou_threshold: 0.5
+  max_detections: 100
+  iou_eval_threshold: 0.5

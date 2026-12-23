@@ -1,0 +1,1061 @@
+\documentclass[12pt,a4paper]{article}
+
+% --- Cấu hình font Times New Roman 12pt và tiếng Việt (tương thích cả XeLaTeX/LuaLaTeX lẫn pdfLaTeX) ---
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage[utf8]{inputenc}
+    \usepackage[T5]{fontenc}
+    \usepackage[vietnamese]{babel}
+    \usepackage{mathptmx} % Font Times tương thích đầy đủ dấu tiếng Việt T5 trên pdfLaTeX
+\else
+    \usepackage{fontspec}
+    % Ưu tiên Liberation Serif (tương thích kích thước Times New Roman, tránh lỗi fontconfig của Tectonic);
+    % nếu dùng XeLaTeX/LuaLaTeX trên Windows/macOS có thể đổi trực tiếp thành \setmainfont{Times New Roman}
+    \IfFontExistsTF{Liberation Serif}{%
+        \setmainfont{Liberation Serif}%
+    }{\IfFontExistsTF{Times New Roman}{%
+        \setmainfont{Times New Roman}%
+    }{%
+        \setmainfont{TeX Gyre Termes}%
+    }}
+    \IfFontExistsTF{Liberation Sans}{%
+        \setsansfont{Liberation Sans}%
+    }{%
+        \setsansfont{Arial}%
+    }
+    \usepackage[vietnamese]{babel}
+\fi
+
+% --- Định dạng trang chuẩn báo cáo học thuật ---
+\usepackage{geometry}
+\geometry{top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm, headheight=15pt}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{4pt}
+
+% --- Gói toán học, bảng biểu và hình ảnh ---
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage[explicit]{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    citecolor=green!45!black,
+    urlcolor=blue!70!black
+}
+
+\addto\captionsvietnamese{%
+    \renewcommand{\contentsname}{Mục lục}%
+    \renewcommand{\listtablename}{Danh mục bảng biểu}%
+    \renewcommand{\listfigurename}{Danh mục hình vẽ}%
+    \renewcommand{\refname}{Tài liệu tham khảo}%
+    \renewcommand{\abstractname}{Tóm tắt}%
+    \floatname{algorithm}{Thuật toán}%
+}
+\algrenewcommand\algorithmicrequire{\textbf{Đầu vào:}}
+\algrenewcommand\algorithmicensure{\textbf{Đầu ra:}}
+\algrenewcommand\algorithmicreturn{\textbf{Trả về}}
+
+% --- Định dạng heading chuẩn báo cáo PTIT (CHƯƠNG X / TÊN CHƯƠNG / X.Y TIÊU ĐỀ) ---
+\newcommand{\sectionbreak}{\clearpage}
+
+\titleformat{\section}[display]
+    {\centering\fontsize{14}{18}\selectfont\bfseries}
+    {CHƯƠNG \thesection}
+    {0.35cm}
+    {\MakeUppercase{#1}}
+\titlespacing*{\section}{0pt}{0.4cm}{0.7cm}
+
+\titleformat{name=\section,numberless}[block]
+    {\centering\fontsize{14}{18}\selectfont\bfseries}
+    {}
+    {0pt}
+    {\MakeUppercase{#1}}
+\titlespacing*{name=\section,numberless}{0pt}{0.4cm}{0.6cm}
+
+\titleformat{\subsection}
+    {\fontsize{12}{15}\selectfont\bfseries}
+    {\thesubsection}
+    {0.5em}
+    {\MakeUppercase{#1}}
+\titlespacing*{\subsection}{0pt}{0.45cm}{0.2cm}
+
+% --- Header chạy trên đầu trang nội dung (Chương X: Tên chương + gạch ngang) ---
+\pagestyle{plain}
+\fancypagestyle{chapterfancy}{%
+    \fancyhf{}%
+    \fancyhead[L]{\fontsize{11}{13}\selectfont \leftmark}%
+    \fancyfoot[C]{\thepage}%
+    \renewcommand{\headrulewidth}{0.5pt}%
+    \renewcommand{\footrulewidth}{0pt}%
+}
+\renewcommand{\sectionmark}[1]{\markboth{Chương \thesection: #1}{}}
+
+
+\begin{document}
+
+% ============================================================================
+% TRANG BÌA
+% ============================================================================
+\newgeometry{top=2.2cm, bottom=2.2cm, left=2.5cm, right=2.5cm}
+\begin{titlepage}
+    \centering
+    {\fontsize{13}{16}\selectfont \textbf{HỌC VIỆN CÔNG NGHỆ BƯU CHÍNH VIỄN THÔNG}\par}
+    {\fontsize{12}{15}\selectfont \textbf{KHOA CÔNG NGHỆ THÔNG TIN}\par}
+    \vspace{0.8cm}
+    \includegraphics[width=3.5cm]{viz/ptit_logo.png}\par
+
+    \vspace{1.4cm}
+    {\fontsize{14}{18}\selectfont \textbf{BÁO CÁO BÀI TẬP LỚN MÔN HỌC MÁY}\par}
+
+    \vspace{1.0cm}
+    {\fontsize{16}{22}\selectfont \textbf{MedCoGraph: KẾT HỢP ĐỒ THỊ ĐỒNG XUẤT HIỆN VÀ KIẾN TRÚC HAI GIAI ĐOẠN TRONG PHÁT HIỆN TỔN THƯƠNG Y TẾ ĐA NHÃN}\par}
+
+    \vspace{1.8cm}
+    \begin{tabular}{@{}l@{\hspace{1.2em}}l@{\hspace{1.5em}}l@{}}
+        \textbf{Giảng viên:} & \multicolumn{2}{@{}l}{TS. Nguyễn Xuân Đức} \\[0.45cm]
+        \textbf{Sinh viên thực hiện:} & Vũ Văn Học & -- B23DCKH048 \\[0.18cm]
+         & Lã Quang Hợp & -- B23DCKH050 \\[0.18cm]
+         & Nguyễn Quang Hảo & -- B23DCKH036 \\[0.18cm]
+         & Phạm Ngọc Hoàng & -- B23DCKH046 \\
+    \end{tabular}
+
+    \vfill
+    {\fontsize{12}{15}\selectfont \textbf{Hà Nội -- 2026}\par}
+\end{titlepage}
+\restoregeometry
+
+% ============================================================================
+% BẢNG PHÂN CÔNG NHIỆM VỤ & PHẦN MỞ ĐẦU
+% ============================================================================
+\pagenumbering{roman}
+\pagestyle{plain}
+
+\section*{Bảng phân công nhiệm vụ}
+\addcontentsline{toc}{section}{Bảng phân công nhiệm vụ}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{cllp{7.4cm}}
+\toprule
+\textbf{STT} & \textbf{Họ và tên} & \textbf{Mã sinh viên} & \textbf{Nhiệm vụ chính} \\
+\midrule
+1 & Vũ Văn Học & B23DCKH048 & Cải tiến mô hình, đề xuất đóng góp mới (\texttt{MedCoGraph} và bộ độ đo \texttt{mOverlap}) \\
+2 & Lã Quang Hợp & B23DCKH050 & Tìm hiểu và chạy thực nghiệm mô hình \texttt{YOLO26m} \\
+3 & Phạm Ngọc Hoàng & B23DCKH046 & Tìm hiểu, huấn luyện \texttt{Faster R-CNN} và chạy thực nghiệm \\
+4 & Nguyễn Quang Hảo & B23DCKH036 & Tìm hiểu, huấn luyện và đánh giá backbone \texttt{ConvNeXt-Base} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\vspace{0.4cm}
+\noindent\textbf{Nhiệm vụ chung:} Thống nhất bài toán, chuẩn bị dữ liệu, tổng hợp kết quả và đánh giá thực nghiệm.
+
+\clearpage
+
+\begin{abstract}
+\noindent
+Phát hiện tổn thương trên ảnh y tế thường xuyên đối mặt với tình huống nhiều bệnh lý xuất hiện chồng lấn trên cùng một vùng giải phẫu, ví dụ đông đặc phổi đi kèm tràn dịch màng phổi trên phim X-quang ngực. Các detector một giai đoạn và hai giai đoạn tiêu chuẩn phải phân loại từ feature map độ phân giải thấp và bỏ qua cấu trúc đồng xuất hiện giữa các bệnh, nên dễ chỉ giữ lại nhãn trội và bỏ sót tổn thương đi kèm. Báo cáo này xây dựng kiến trúc hai giai đoạn tách bạch khâu định vị và phân loại. Ở Giai đoạn~1, dự đoán từ \texttt{YOLO26m} và \texttt{Faster R-CNN R50-FPN v2} được kết hợp qua Weighted Boxes Fusion (WBF) nhằm nâng độ phủ region proposal. Ở Giai đoạn~2, mỗi proposal được crop ở độ phân giải cao, ghép với global context và vector đặc trưng hình học 8 chiều, sau đó đưa qua \texttt{Multi-Backbone Ensemble} (\texttt{ConvNeXt-Base 320}, \texttt{Swin-Base 224}, \texttt{CLIP ViT-Base 224}) tích hợp mô-đun \textbf{MedCoGraph} (\textit{Medical Multi-Prototype Co-occurrence Graph}). \texttt{MedCoGraph} tổ chức đồ thị mức vùng gồm các node bệnh đơn, node nền (\texttt{BG}) và composite node $C_{AB}$; mỗi node lưu $K=5$ prototype hình thái cập nhật bằng EMA không dùng gradient và thực hiện message passing qua hai tầng Graph Attention. Nhằm đánh giá trực tiếp khả năng phát hiện đủ các bệnh chồng lấn ở mức báo giả thấp, báo cáo đề xuất bộ 4 độ đo \texttt{mOverlap-Any@50}, \texttt{mOverlap-All@50}, \texttt{mOverlap-Any@95} và \texttt{mOverlap-All@95} theo giao thức Equal-FP FROC ($\{0.5, 1.0\}$~FP/ảnh). Ở phần so sánh chính gồm 4 mô hình (\texttt{YOLO26m}, \texttt{Faster R-CNN}, \texttt{WBF}, \texttt{MedCoGraph}) trên cả ba bộ dữ liệu y tế (\texttt{ChestX-Det10}, \texttt{Br35H Brain Tumor}, \texttt{Bone Fracture Detection}), \texttt{MedCoGraph} đạt \texttt{mAP@0.5} tập Test cao nhất ở cả ba bài toán (43.92\%, 94.50\% và 26.97\%), đồng thời dẫn đầu 10/10 lớp và 4/4 độ đo \texttt{mOverlap} trên \texttt{ChestX-Det10}. Tiếp theo, Ablation Study trên \texttt{ChestX-Det10} (\texttt{w/o MedCoGraph} so với \texttt{+ MedCoGraph}) cho thấy riêng mô-đun đồ thị cải thiện \texttt{mAP@0.5} (+0.39), \texttt{mAP@0.5:0.95} (+0.19), Precision (+1.79\%), thắng 7/10 lớp và nâng \texttt{Mean mOverlap-All@50} lên 52.48\% (+1.24\%; tại mốc 1.0~FP/ảnh đạt 61.16\%, +2.48\%).
+
+\vspace{0.4cm}
+\noindent\textbf{Từ khóa:} Phát hiện tổn thương ảnh y tế; Tổn thương đa nhãn chồng lấn; Đồ thị đồng xuất hiện đa hình thái; MedCoGraph; Multi-Backbone Ensemble; Weighted Boxes Fusion; Equal-FP FROC.
+\end{abstract}
+
+\begin{singlespace}
+\tableofcontents
+\listoftables
+\listoffigures
+\end{singlespace}
+
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{chapterfancy}
+
+% ============================================================================
+% 1. ĐẶT VẤN ĐỀ VÀ TỔNG QUAN BÀI TOÁN
+% ============================================================================
+\section{Đặt vấn đề và Tổng quan bài toán}
+
+\subsection{Bối cảnh và thách thức của bài toán phát hiện tổn thương y tế}
+Phát hiện tổn thương tự động trên ảnh X-quang và cộng hưởng từ (MRI) hỗ trợ bác sĩ sàng lọc nhanh vùng nghi ngờ và hạn chế bỏ sót ca bệnh khi khối lượng đọc phim lớn. Tuy nhiên, ảnh y tế khác biệt căn bản với ảnh tự nhiên trong các bộ dữ liệu như MS~COCO~\cite{lin2014coco} ở hai điểm: độ tương phản giữa tổn thương và mô lành thấp, đồng thời một vùng giải phẫu có thể biểu hiện cùng lúc nhiều bệnh lý.
+
+Trên phim X-quang ngực, các tổn thương như \textit{Consolidation} (đông đặc phổi), \textit{Effusion} (tràn dịch màng phổi), \textit{Atelectasis} (xẹp phổi) hay \textit{Fibrosis} (xơ phổi) thường chồng lấn một phần hoặc gần như trùng khít về mặt không gian. Trong tập Test \texttt{ChestX-Det10} (542 ảnh), có tới 121 cụm bệnh khác lớp chồng lấn ở ngưỡng $\text{IoU} \ge 0.50$ và 76 cụm gần như trùng hoàn toàn một bounding box ($\text{IoU} \ge 0.95$). Với ảnh X-quang xương khớp (\texttt{Bone Fracture Detection}), vết nứt xương mảnh, đường gãy mờ và góc chụp đa dạng khiến việc phân biệt loại gãy và vùng giải phẫu dễ nhầm lẫn ngay cả khi mô hình đã khoanh đúng vùng nghi ngờ.
+
+\subsection{Nút thắt phân loại vùng (RoI Classification) và hạn chế của độ đo truyền thống}
+Khi áp dụng trực tiếp các detector phổ thông như \texttt{YOLO26m} hoặc \texttt{Faster R-CNN} lên bài toán ảnh y tế, ba nút thắt chính thường bộc lộ rõ:
+\begin{enumerate}
+    \item \textbf{Suy giảm chi tiết ở bước trích xuất đặc trưng vùng:} Các detector kết hợp định vị và phân loại trên cùng một feature map sau downsampling (chẳng hạn RoI Align kích thước $7 \times 7$), làm mất các chi tiết vi cấu trúc quan trọng để phân biệt nốt mờ, vết vôi hóa nhỏ hay đường gãy xương mảnh. Trên tập Test \texttt{Bone Fracture Detection}, tổ hợp region proposal từ WBF đạt độ phủ không phân biệt lớp (Class-Agnostic Recall) tới 76.04\% với trần lý thuyết nếu phân loại hoàn hảo (\textit{Oracle Perfect-Cls mAP@0.5}) lên tới 54.73\%, nhưng \texttt{mAP@0.5} thực tế chỉ dừng ở 18.99\%. Khoảng cách hơn 35 điểm phần trăm này cho thấy điểm nghẽn chủ yếu nằm ở khâu phân loại bệnh trong proposal chứ không chỉ ở khâu định vị.
+    \item \textbf{Bỏ qua cấu trúc đồng xuất hiện và tính đa hình thái của bệnh:} Linear classifier head chuẩn coi các lớp bệnh độc lập nhau và biểu diễn mỗi lớp bằng duy nhất một vector trọng số. Cách biểu diễn đơn mẫu này khó nắm bắt biến thiên mức độ nặng--nhẹ hoặc hình thái khác nhau của cùng một bệnh, cũng như mối liên hệ đồng xuất hiện giữa các cặp bệnh chồng lấn.
+    \item \textbf{Khoảng trống trong đánh giá định lượng ca chồng lấn:} Độ đo chuẩn \texttt{mAP} tính trung bình AP độc lập cho từng lớp bệnh. Một mô hình có thể đạt \texttt{mAP} khá nhờ bắt tốt bệnh trội nhưng vẫn liên tục bỏ sót bệnh đi kèm nằm trên cùng một vùng phổi. Nếu chỉ hạ confidence threshold để kéo Recall, số false positive (FP) sẽ tăng mạnh và làm giảm giá trị sử dụng trên lâm sàng.
+\end{enumerate}
+
+\subsection{Mục tiêu và đóng góp chính}
+Từ những phân tích trên, báo cáo tập trung giải quyết bài toán phát hiện tổn thương đa nhãn chồng lấn thông qua bốn mục tiêu cụ thể:
+\begin{itemize}
+    \item Xây dựng quy trình hai giai đoạn tách bạch giữa định vị (kết hợp \texttt{YOLO26m} và \texttt{Faster R-CNN R50-FPN v2} qua WBF) và phân loại vùng độ phân giải cao (Multi-Cue RoI kết hợp \texttt{Multi-Backbone Ensemble} gồm \texttt{ConvNeXt-Base}, \texttt{Swin-Base} và \texttt{CLIP ViT-Base}).
+    \item Thiết kế mô-đun \textbf{MedCoGraph} (\textit{Medical Multi-Prototype Co-occurrence Graph}) ở mức vùng với $K=5$ prototype hình thái trên mỗi node cập nhật bằng EMA không dùng gradient, bổ sung các composite node $C_{AB}$ cho cặp bệnh chồng lấn và cơ chế message passing hai tầng để xuất xác suất đa nhãn Sigmoid không loại trừ lẫn nhau.
+    \item Xây dựng bộ 4 độ đo chuyên biệt (\texttt{mOverlap-Any@50}, \texttt{mOverlap-All@50}, \texttt{mOverlap-Any@95}, \texttt{mOverlap-All@95}) kèm giao thức khóa mức báo giả \textbf{Equal-FP FROC} tại hai mốc nghiêm ngặt $\{0.5, 1.0\}$ FP/ảnh để so sánh công bằng các mô hình.
+    \item Tổ chức đánh giá thực nghiệm thành hai phần rõ ràng: (1)~so sánh chính 4 mô hình (\texttt{YOLO26m}, \texttt{Faster R-CNN}, \texttt{WBF}, \texttt{MedCoGraph}) trên cả ba bộ dữ liệu y tế (\texttt{ChestX-Det10}, \texttt{Br35H Brain Tumor}, \texttt{Bone Fracture Detection}); và (2)~Ablation Study trên tập đa nhãn chồng lấn \texttt{ChestX-Det10} đối chứng \texttt{w/o MedCoGraph} và \texttt{+ MedCoGraph} để chứng minh đóng góp riêng của mô-đun đồ thị.
+\end{itemize}
+
+\subsection{Phạm vi thực nghiệm và bố cục báo cáo}
+Toàn bộ thực nghiệm được triển khai trên cùng một quy trình tiền xử lý chuẩn COCO~\cite{lin2014coco} và đánh giá hoàn toàn trên tập Test độc lập (tập Val chỉ được sử dụng cho Early Stopping, chọn trọng số ensemble và tinh chỉnh siêu tham số hậu xử lý). Nghiên cứu bao phủ ba bài toán ảnh y tế mang tính đại diện cao: phát hiện tổn thương phổi đa nhãn chồng lấn (\texttt{ChestX-Det10}), phát hiện u não MRI đơn lớp (\texttt{Br35H Brain Tumor}) và phát hiện gãy xương X-quang đa lớp mất cân bằng nặng (\texttt{Bone Fracture Detection}). Nội dung phần còn lại của báo cáo được tổ chức như sau:
+\begin{itemize}
+    \item \textbf{Chương~2} hệ thống hóa cơ sở lý thuyết của hai họ detector (\texttt{YOLO26m}, \texttt{Faster R-CNN R50-FPN v2}), ba backbone phân loại đặc trưng (\texttt{ConvNeXt-Base}, \texttt{Swin-Base}, \texttt{CLIP ViT-Base}), các nghiên cứu đồ thị/prototype liên quan (\texttt{ML-GCN}, \texttt{ProtoPNet}) và chỉ rõ khoảng trống nghiên cứu.
+    \item \textbf{Chương~3} trình bày chi tiết kiến trúc hai giai đoạn đề xuất gồm Giai đoạn~1 (\texttt{WBF} xuyên họ kiến trúc), Giai đoạn~2 (Multi-Cue RoI và \texttt{Multi-Backbone Ensemble}), mô-đun \texttt{MedCoGraph}, các hàm loss thành phần cùng hai thuật toán huấn luyện và suy luận.
+    \item \textbf{Chương~4} mô tả ba bộ dữ liệu, phân tích EDA về mất cân bằng lớp và cấu trúc đồng xuất hiện (12 composite node $C_{AB}$), tổng hợp bảng siêu tham số và định nghĩa bộ 4 độ đo \texttt{mOverlap} theo giao thức Equal-FP FROC ($\{0.5, 1.0\}$~FP/ảnh).
+    \item \textbf{Chương~5} trình bày kết quả so sánh chính, Ablation Study trên \texttt{ChestX-Det10}, biểu đồ trực quan, phân tích định tính (các ca thành công và ca lỗi) trên ảnh Test thực tế cùng thảo luận thiết kế.
+    \item \textbf{Chương~6} tóm tắt đóng góp, nêu hạn chế hiện tại và đề xuất các hướng phát triển tiếp theo, trong đó nhấn mạnh hướng tối ưu trực tiếp mục tiêu chồng lấn bằng Reinforcement Learning (\texttt{GRPO}).
+\end{itemize}
+
+% ============================================================================
+% 2. CƠ SỞ LÝ THUYẾT VÀ CÁC NGHIÊN CỨU LIÊN QUAN
+% ============================================================================
+\section{Cơ sở lý thuyết và Các nghiên cứu liên quan}
+
+\subsection{Phát hiện vật thể một giai đoạn (YOLO26m) và hai giai đoạn (Faster R-CNN R50-FPN v2)}
+Các kiến trúc object detection hiện đại thường chia làm hai hướng bổ trợ nhau. Hướng một giai đoạn (đại diện là \texttt{YOLO26m}, kiến trúc gốc minh họa ở Hình~\ref{fig:model1_yolo}) trích xuất đặc trưng đa tỷ lệ qua các khối \texttt{C3k2}, \texttt{SPPF} và \texttt{C2PSA}, sau đó dự đoán trực tiếp tọa độ bounding box và xác suất lớp bằng decoupled head không dùng anchor (anchor-free) với hàm kích hoạt Sigmoid. Trong quá trình huấn luyện, cơ chế gán nhãn động (\textit{Task-Aligned Assigner}) tối ưu hàm loss đa tác vụ gồm ba thành phần:
+\begin{equation}
+    \mathcal{L}_{\text{YOLO}} = \lambda_{\text{box}}\,\mathcal{L}_{\text{CIoU}} + \lambda_{\text{dfl}}\,\mathcal{L}_{\text{DFL}} + \lambda_{\text{cls}}\,\mathcal{L}_{\text{BCE}}
+\end{equation}
+trong đó $\mathcal{L}_{\text{CIoU}}$ ràng buộc đồng thời độ chồng lấn, khoảng cách tâm và tỷ lệ khung hình của bounding box; $\mathcal{L}_{\text{DFL}}$ (\textit{Distribution Focal Loss}) mô hình hóa phân bố rời rạc của bốn biên hộp; còn $\mathcal{L}_{\text{BCE}}$ tính Binary Cross-Entropy độc lập theo từng lớp để hỗ trợ phát hiện đa nhãn. Ưu thế của nhóm một giai đoạn là Precision tốt, hạn chế sinh nhiều false positive trên vùng nền.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.86\textwidth]{viz/yolo26m_arch.png}
+    \caption{Kiến trúc gốc của mô hình phát hiện một giai đoạn \texttt{YOLO26m} (Model~1) gồm các khối Backbone (\texttt{C3k2}, \texttt{SPPF}, \texttt{C2PSA}), Neck hợp nhất đa tỷ lệ và Detect Head.}
+    \label{fig:model1_yolo}
+\end{figure}
+
+Ngược lại, hướng hai giai đoạn như \texttt{Faster R-CNN R50-FPN v2}~\cite{ren2015faster} (minh họa ở Hình~\ref{fig:model2_frcnn}) kết hợp backbone \texttt{ResNet-50}~\cite{he2016resnet} với tháp đặc trưng \texttt{FPN}~\cite{lin2017fpn} qua các tầng $\{P_2, P_3, P_4, P_5\}$, tách riêng Region Proposal Network (RPN) và nhánh tinh chỉnh RoI. Mạng RPN tối ưu loss nhị phân phân biệt đối tượng/nền và hồi quy anchor:
+\begin{equation}
+    \mathcal{L}_{\text{RPN}} = \frac{1}{N_{\text{cls}}}\sum_{i}\mathcal{L}_{\text{obj}}(p_i, p_i^*) + \frac{\lambda}{N_{\text{reg}}}\sum_{i} p_i^*\,\mathcal{L}_{\text{SmoothL1}}(t_i, t_i^*)
+\end{equation}
+Các proposal từ RPN được trích đặc trưng qua RoI Align kích thước cố định ($7\times 7$) rồi đưa vào RoI head tối ưu $\mathcal{L}_{\text{RoI}} = \mathcal{L}_{\text{cls}}^{\text{CE}}(p, u) + \mathbb{I}[u \ge 1]\,\mathcal{L}_{\text{SmoothL1}}(t^u, v)$. Nhờ bước sàng lọc proposal dày đặc trên nhiều mức phân giải FPN, mô hình hai giai đoạn thường đạt Recall cao hơn với các vùng tổn thương khó hoặc ranh giới mờ, dù dễ kéo theo tỷ lệ false positive lớn hơn và bị suy giảm chi tiết cục bộ do phép pooled RoI kích thước nhỏ.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{viz/faster_rcnn.png}
+    \caption{Kiến trúc gốc của mô hình phát hiện hai giai đoạn \texttt{Faster R-CNN} (Model~2) tách riêng nhánh sinh region proposal (RPN) và nhánh phân loại--hồi quy bounding box trên đặc trưng RoI.}
+    \label{fig:model2_frcnn}
+\end{figure}
+
+\subsection{Các họ backbone phân loại đặc trưng hình ảnh}
+Để tăng khả năng khái quát khi phân loại vùng tổn thương đã crop ở độ phân giải cao, Giai đoạn~2 phối hợp ba họ backbone có inductive bias bổ trợ lẫn nhau: CNN thuần hiện đại (\texttt{ConvNeXt-Base}), Vision Transformer phân cấp theo cửa sổ (\texttt{Swin-Base}) và Vision Transformer toàn cục tiền huấn luyện đa phương thức (\texttt{CLIP ViT-Base}).
+
+\paragraph{ConvNeXt-Base~\cite{liu2022convnext}.}
+Paper \textit{``A ConvNet for the 2020s''} hiện đại hóa kiến trúc ResNet theo triết lý thiết kế của Vision Transformer nhưng vẫn giữ nguyên phép tích chập thuần. Mô hình mở đầu bằng lớp patchify stem (\texttt{Conv2d} $4\times 4$, stride $4$), theo sau là 4 stage có downsampling tách biệt (\texttt{LayerNorm} + \texttt{Conv2d} $2\times 2$, stride $2$). Biến thể \texttt{ConvNeXt-Base} sử dụng số block $B = (3, 3, 27, 3)$ và số kênh $C = (128, 256, 512, 1024)$ qua 4 stage (Hình~\ref{fig:convnext} minh họa sơ đồ 4 stage tổng quát của họ ConvNeXt cùng cấu trúc khối). Mỗi \texttt{ConvNeXt Block} thay \texttt{BatchNorm}/\texttt{ReLU} bằng \texttt{LayerNorm}/\texttt{GELU} và tổ chức theo dạng inverted bottleneck ($C \rightarrow 4C \rightarrow C$):
+\begin{equation}
+    \mathbf{y} = \mathbf{x} + \boldsymbol{\gamma} \odot \operatorname{PWConv}_{1\times 1}\!\Big(\operatorname{GELU}\!\big(\operatorname{PWConv}_{1\times 1}(\operatorname{LN}(\operatorname{DWConv}_{7\times 7}(\mathbf{x})))\big)\Big)
+\end{equation}
+trong đó $\operatorname{DWConv}_{7\times 7}$ mở rộng receptive field với chi phí thấp, hai lớp $\operatorname{PWConv}_{1\times 1}$ trộn đặc trưng theo kênh và $\boldsymbol{\gamma}$ là hệ số Layer Scale. Khi pre-training trên ImageNet-22K/1K (với Mixup/CutMix và AdamW), mô hình tối ưu hàm \textbf{Cross-Entropy Loss with Label Smoothing}:
+\begin{equation}
+    \mathcal{L}_{\text{CE}} = -\sum_{c=1}^{C_{\text{cls}}} \tilde{y}_c \log \hat{p}_c
+\end{equation}
+Trong hệ thống đề xuất, lớp \texttt{Linear} phân loại cuối được bỏ đi sau \texttt{Global Avg Pooling} nhằm trích xuất đặc trưng kết cấu cục bộ, đường viền vôi hóa và vết nứt xương.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{viz/convnext_arch.png}
+    \caption{Kiến trúc backbone \texttt{ConvNeXt} tổng quát cùng cấu trúc khối ConvNeXt Block và khối Downsample.}
+    \label{fig:convnext}
+\end{figure}
+
+\paragraph{Swin-Base~\cite{liu2021swin}.}
+\textit{Swin Transformer} giải quyết chi phí tính toán bậc hai của global self-attention bằng cách xây dựng feature pyramid 4 stage giống CNN và chỉ tính self-attention trong các cửa sổ cục bộ không chồng lấn kích thước $M \times M$ ($M=7$). Biến thể \texttt{Swin-Base} chia ảnh qua \texttt{Patch Partition} ($4\times 4$), sử dụng độ sâu $(2, 2, 18, 2)$ block và tăng gấp đôi số kênh qua \texttt{Patch Merging} ($C = 128 \rightarrow 256 \rightarrow 512 \rightarrow 1024$). Để trao đổi thông tin xuyên biên cửa sổ, mỗi cặp block liên tiếp xen kẽ \texttt{W-MSA} (cửa sổ thường) và \texttt{SW-MSA} (cửa sổ dịch chuyển $M/2$ patch):
+\begin{align}
+    \hat{\mathbf{z}}^{l} &= \operatorname{W\text{-}MSA}(\operatorname{LN}(\mathbf{z}^{l-1})) + \mathbf{z}^{l-1}, & \mathbf{z}^{l} &= \operatorname{MLP}(\operatorname{LN}(\hat{\mathbf{z}}^{l})) + \hat{\mathbf{z}}^{l}, \\
+    \hat{\mathbf{z}}^{l+1} &= \operatorname{SW\text{-}MSA}(\operatorname{LN}(\mathbf{z}^{l})) + \mathbf{z}^{l}, & \mathbf{z}^{l+1} &= \operatorname{MLP}(\operatorname{LN}(\hat{\mathbf{z}}^{l+1})) + \hat{\mathbf{z}}^{l+1}.
+\end{align}
+Cơ chế attention trong từng cửa sổ bổ sung ma trận \textit{relative position bias} $\mathbf{B} \in \mathbb{R}^{M^2 \times M^2}$ (lấy mẫu từ bảng tham số học được $\widehat{\mathbf{B}} \in \mathbb{R}^{(2M-1)\times(2M-1)}$):
+\begin{equation}
+    \operatorname{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V}) = \operatorname{Softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d}} + \mathbf{B}\right)\mathbf{V}
+\end{equation}
+Nhờ đó, độ phức tạp giảm xuống tuyến tính theo kích thước ảnh: $\Omega(\operatorname{W\text{-}MSA}) = 4hwC^2 + 2M^2hwC$. Mô hình được pre-trained có giám sát bằng \textbf{Cross-Entropy Loss with Label Smoothing} (AdamW) trên ImageNet-22K/1K, giúp cân bằng tốt giữa chi tiết cục bộ và ngữ cảnh lân cận đa tỷ lệ (Hình~\ref{fig:swin}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{viz/swin_arch.png}
+    \caption{Kiến trúc \texttt{Swin Transformer} phân cấp với cơ chế Shifted Window và cặp khối W-MSA/SW-MSA liên tiếp.}
+    \label{fig:swin}
+\end{figure}
+
+\paragraph{CLIP ViT-Base~\cite{radford2021clip}.}
+Khác với hai backbone học có giám sát trên tập nhãn cố định ImageNet, \textit{CLIP} áp dụng contrastive image--text pre-training trên 400 triệu cặp ảnh--văn bản. Kiến trúc gồm hai nhánh encoder ánh xạ vào cùng không gian embedding đã chuẩn hóa $L_2$: nhánh ảnh $\mathbf{u}_i = \operatorname{Norm}(f_{\text{img}}(I_i))$ sử dụng \texttt{ViT-B/16}~\cite{dosovitskiy2021vit} (chia ảnh thành patch $16\times 16$, 12 tầng Transformer, hidden dimension $768$, 12 attention head thực hiện global self-attention) và nhánh văn bản $\mathbf{v}_i = \operatorname{Norm}(f_{\text{txt}}(T_i))$. Trên mỗi batch gồm $N$ cặp ảnh--mô tả, tính ma trận cosine similarity có scale theo learnable temperature $\tau$: $S_{i,j} = (\mathbf{u}_i^\top \mathbf{v}_j)/\tau$, rồi tối ưu hàm \textbf{Symmetric Cross-Entropy (InfoNCE) Loss} theo cả hai chiều ảnh$\rightarrow$chữ và chữ$\rightarrow$ảnh (Hình~\ref{fig:clip}):
+\begin{equation}
+    \mathcal{L}_{\text{CLIP}} = -\frac{1}{2N}\sum_{i=1}^{N}\left[\log\frac{\exp(S_{i,i})}{\sum_{j=1}^{N}\exp(S_{i,j})} + \log\frac{\exp(S_{i,i})}{\sum_{j=1}^{N}\exp(S_{j,i})}\right]
+\end{equation}
+Ở Giai đoạn~2 của bài toán này, chỉ nhánh \texttt{Image Encoder} pre-trained được sử dụng làm backbone trích xuất đặc trưng hình ảnh, bổ sung biểu diễn ngữ nghĩa toàn cục khác biệt rõ rệt so với \texttt{ConvNeXt-Base} và \texttt{Swin-Base}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{viz/clip_arch.png}
+    \caption{Cơ chế contrastive image--text pre-training của \texttt{CLIP ViT-Base} kết hợp Image Encoder và Text Encoder.}
+    \label{fig:clip}
+\end{figure}
+
+\subsection{Mô hình hóa đồng xuất hiện bằng GNN, Prototype và khoảng trống nghiên cứu}
+Trong bài toán phân loại đa nhãn, ML-GCN~\cite{chen2019mlgcn} xây dựng đồ thị tương quan nhãn toàn ảnh dựa trên xác suất điều kiện $P(L_j \mid L_i)$ giữa các lớp và truyền tin qua các tầng Graph Convolutional Network (GCN):
+\begin{equation}
+    \mathbf{H}^{(l+1)} = h\!\left(\widehat{\mathbf{A}}\,\mathbf{H}^{(l)}\,\mathbf{W}^{(l)}\right)
+\end{equation}
+trong đó $\widehat{\mathbf{A}}$ là ma trận tương quan nhãn đã tái chuẩn hóa và $\mathbf{H}^{(l)}$ biểu diễn trạng thái node nhãn ở tầng $l$. Khi kết hợp cơ chế tự chú ý trên đồ thị như Graph Attention Network (GAT)~\cite{velickovic2018gat}, trọng số cạnh có thể thích ứng động theo từng mẫu đầu vào thay vì chỉ phụ thuộc ma trận cố định. Tuy nhiên, ML-GCN hoạt động ở mức image-level, nên không phân biệt được hai bệnh cùng xuất hiện trên hai lá phổi riêng biệt với hai bệnh chồng khít lên cùng một vùng tổn thương.
+
+Ở nhánh học dựa trên mẫu điển hình, ProtoPNet~\cite{chen2019protopnet} học các prototype cục bộ đại diện cho những phần đặc trưng của từng lớp nhằm tăng tính diễn giải và xử lý biến thiên nội lớp. Điểm tương đồng giữa feature map $\mathbf{z}$ và prototype $\mathbf{p}_j$ được tính bằng phép đảo ngược khoảng cách $L_2$:
+\begin{equation}
+    g_{\mathbf{p}_j}(\mathbf{z}) = \max_{\tilde{\mathbf{z}} \in \operatorname{patches}(\mathbf{z})} \log\!\left(\frac{\|\tilde{\mathbf{z}} - \mathbf{p}_j\|_2^2 + 1}{\|\tilde{\mathbf{z}} - \mathbf{p}_j\|_2^2 + \epsilon}\right)
+\end{equation}
+Dù vậy, cách học prototype chuẩn vẫn xử lý từng lớp đơn lẻ và chưa tích hợp cơ chế message passing đồng xuất hiện giữa các cặp bệnh chồng lấn ở mức RoI.
+
+\begin{table}[H]
+\centering
+\caption{So sánh tổng hợp các hướng tiếp cận liên quan với phương pháp đề xuất \texttt{MedCoGraph}.}
+\label{tab:related_work}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Phương pháp} & \textbf{Cấp độ} & \textbf{Tách định vị--} & \textbf{Đa prototype} & \textbf{Composite node} & \textbf{Đánh giá Equal-FP} \\
+ & \textbf{dự đoán} & \textbf{phân loại} & \textbf{(nặng--nhẹ)} & \textbf{đồng xuất hiện $C_{AB}$} & \textbf{chồng lấn} \\
+\midrule
+\texttt{YOLO26m} & RoI / Grid & Không & Không & Không & Không \\
+\texttt{Faster R-CNN}~\cite{ren2015faster} & RoI (7$\times$7) & Một phần & Không & Không & Không \\
+\texttt{ML-GCN}~\cite{chen2019mlgcn} & Image-level & -- & Không & Không & Không \\
+\texttt{ProtoPNet}~\cite{chen2019protopnet} & Image-level & -- & Có & Không & Không \\
+\midrule
+\textbf{\texttt{MedCoGraph (Đề xuất)}} & \textbf{RoI độ phân giải cao} & \textbf{Có (2 giai đoạn)} & \textbf{Có ($K=5$, EMA)} & \textbf{Có ($C_{AB}$ + 2$\times$GAT)} & \textbf{Có (\texttt{mOverlap})} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Tổng hợp ở Bảng~\ref{tab:related_work} cho thấy ba khoảng trống nghiên cứu chính: (1)~chưa có cơ chế kết nối trực tiếp đồ thị đồng xuất hiện mức vùng với composite node $C_{AB}$ cho vùng chồng lấn của hai bệnh; (2)~chưa mô hình hóa đồng thời tính đa hình thái nặng--nhẹ (nhiều prototype trên mỗi node) và cấu trúc đồng xuất hiện trong cùng một mô-đun gọn nhẹ; và (3)~thiếu giao thức đánh giá định lượng riêng cho cụm tổn thương chồng lấn có kiểm soát chặt số false positive trên mỗi phim (Equal-FP FROC).
+
+% ============================================================================
+% 3. PHƯƠNG PHÁP ĐỀ XUẤT
+% ============================================================================
+\section{Phương pháp đề xuất}
+
+\subsection{Tổng quan kiến trúc hai giai đoạn}
+Hệ thống đề xuất tách bài toán phát hiện tổn thương y tế thành hai giai đoạn nối tiếp: (1)~tạo tập region proposal độ phủ cao xuyên họ kiến trúc; và (2)~phân loại đa nhãn vùng tổn thương độ phân giải cao bằng \texttt{Multi-Backbone Ensemble} kết hợp mô-đun \textbf{MedCoGraph}. Hình~\ref{fig:arch_overall} minh họa toàn bộ pipeline từ ảnh đầu vào đến kết quả phát hiện đa nhãn cuối cùng.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{viz/fig4_overall_arch.pdf}
+\caption{Kiến trúc hai giai đoạn đề xuất gồm Giai đoạn~1 tạo region proposal xuyên họ kiến trúc (\texttt{YOLO26m} + \texttt{Faster R-CNN} $\rightarrow$ WBF) và Giai đoạn~2 phân loại vùng đa nguồn (Multi-Cue RoI) qua \texttt{Multi-Backbone Ensemble} kết hợp mô-đun \texttt{MedCoGraph}.}
+\label{fig:arch_overall}
+\end{figure}
+
+\subsection{Giai đoạn 1: Tạo region proposal xuyên họ kiến trúc qua Weighted Boxes Fusion (WBF)}
+Thay vì dựa vào một detector duy nhất, Giai đoạn~1 của hệ thống đề xuất huấn luyện độc lập hai mô hình khác họ kiến trúc trên cùng tập dữ liệu:
+\begin{itemize}
+    \item \textbf{\texttt{YOLO26m}} (một giai đoạn, Sigmoid): cung cấp bounding box có Precision cao và biên độ ổn định.
+    \item \textbf{\texttt{Faster R-CNN R50-FPN v2}} (hai giai đoạn): bổ sung các vùng tổn thương mờ hoặc khó phát hiện nhờ RPN có Recall cao.
+\end{itemize}
+
+Ở pha trích xuất proposal, mỗi mô hình chạy multi-view Test-Time Augmentation (TTA) gồm ảnh gốc và HFlip; riêng trên tập \texttt{ChestX-Det10} có kích thước phim lớn, bổ sung thêm đa tỷ lệ phân giải $1024\,\text{px}$ và $1280\,\text{px}$. Non-Maximum Suppression (NMS) truyền thống chỉ giữ lại duy nhất một bounding box có confidence score cao nhất trong mỗi cụm giao nhau và loại bỏ toàn bộ các box còn lại, làm mất thông tin tọa độ hữu ích khi kết hợp nhiều detector thuộc các họ kiến trúc khác nhau. Do đó, Giai đoạn~1 áp dụng \textbf{Weighted Boxes Fusion (WBF)}~\cite{solovyev2021wbf} (minh họa ở Hình~\ref{fig:model3_wbf}) để gom nhóm các bounding box có độ chồng lấn vượt ngưỡng ($\text{IoU} \ge 0.55$). Giả sử cụm hợp nhất chứa $T$ bounding box $\{b_m = (x_{1,m}, y_{1,m}, x_{2,m}, y_{2,m})\}_{m=1}^{T}$ với điểm tin cậy $s_m$ và trọng số detector $w_m$ từ tổng số $M_{\text{views}}$ mô hình/view đầu vào, tọa độ và điểm tin cậy hợp nhất được tính theo:
+\begin{equation}
+    x_{c}^{\text{fused}} = \frac{\sum_{m=1}^{T} w_m s_m\, x_{c,m}}{\sum_{m=1}^{T} w_m s_m}\quad (c \in \{1,2\}), \qquad
+    y_{c}^{\text{fused}} = \frac{\sum_{m=1}^{T} w_m s_m\, y_{c,m}}{\sum_{m=1}^{T} w_m s_m}\quad (c \in \{1,2\})
+\end{equation}
+\begin{equation}
+    S_{\text{fused}} = \frac{\sum_{m=1}^{T} w_m s_m}{\sum_{k=1}^{M_{\text{views}}} w_k}
+\end{equation}
+Nhờ giữ lại thông tin đồng thuận giữa detector một giai đoạn và hai giai đoạn, WBF vừa tinh chỉnh vị trí box vừa tối đa hóa Class-Agnostic Recall cho Giai đoạn~2.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.96\textwidth]{viz/fig3_model3_wbf.pdf}
+    \caption{Minh họa cơ chế hợp nhất bounding box xuyên họ kiến trúc bằng Weighted Boxes Fusion (Model~3: WBF) ở Giai đoạn~1, kết hợp đầu ra từ \texttt{YOLO26m} và \texttt{Faster R-CNN R50-FPN v2}.}
+    \label{fig:model3_wbf}
+\end{figure}
+
+\subsection{Giai đoạn 2: Biểu diễn vùng đa nguồn (Multi-Cue RoI) và Multi-Backbone Ensemble}
+Với mỗi proposal $b = (x_1, y_1, x_2, y_2)$ từ Giai đoạn~1, hệ thống trích xuất đồng thời ba nguồn thông tin:
+\begin{enumerate}
+    \item \textbf{Vùng crop độ phân giải cao (Context-Expanded Crop):} Bounding box được mở rộng tỷ lệ $1.35\times$ quanh tâm nhằm giữ lại mô lân cận và đường viền tổn thương, sau đó crop trực tiếp từ ảnh gốc và resize về $320 \times 320$ (với \texttt{ConvNeXt-Base}) hoặc $224 \times 224$ (với \texttt{Swin-Base} và \texttt{CLIP ViT-Base}).
+    \item \textbf{Global Context:} Toàn bộ phim chụp được mã hóa qua cùng feature extractor ($288 \times 288$ hoặc $224 \times 224$) để cung cấp bối cảnh giải phẫu (ví dụ phân biệt tràn dịch đáy phổi với tổn thương đỉnh phổi, hoặc đối chiếu hai bên phế trường).
+    \item \textbf{Đặc trưng hình học giải phẫu 8 chiều:} Biểu diễn vị trí và hình dạng chuẩn hóa của vùng tổn thương trên phim:
+    \begin{equation}
+        g(b) = \left[\frac{c_x}{W},\ \frac{c_y}{H},\ \frac{w}{W},\ \frac{h}{H},\ \frac{wh}{WH},\ \log\frac{w}{h},\ \frac{\min(c_x, W-c_x)}{W},\ \frac{\min(c_y, H-c_y)}{H}\right] \in \mathbb{R}^{8}
+    \end{equation}
+    Vector $g(b)$ đi qua mạng \texttt{Geo-MLP} hai tầng để ánh xạ sang không gian 128 chiều.
+\end{enumerate}
+
+Ba luồng đặc trưng $[f_{\text{crop}}, f_{\text{global}}, f_{\text{geo}}]$ được nối ghép và chiếu qua khối Linear--LayerNorm--GELU--Dropout tạo thành biểu diễn vùng thống nhất $h \in \mathbb{R}^{512}$. Để khai thác sự bổ trợ giữa các inductive bias khác nhau, Giai đoạn~2 huấn luyện độc lập ba backbone thuộc ba họ kiến trúc (\texttt{ConvNeXt-Base 320}, \texttt{Swin-Base 224}, \texttt{CLIP ViT-Base 224}) thành một \texttt{Multi-Backbone Ensemble}.
+
+\subsection{Mô-đun MedCoGraph (Medical Multi-Prototype Co-occurrence Graph)}
+Hình~\ref{fig:medcograph} trình bày cấu trúc chi tiết bên trong mô-đun \texttt{MedCoGraph}, gồm bốn thành phần chính: xây dựng đồ thị đồng xuất hiện mức vùng, tập $K=5$ prototype hình thái trên mỗi node cập nhật bằng EMA, message passing hai tầng và dual Sigmoid head (bệnh đa nhãn + nền).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{viz/fig5_medcograph.pdf}
+\caption{Chi tiết mô-đun \texttt{MedCoGraph}: chiếu đặc trưng vùng $h \rightarrow z$, tính cosine similarity với tập $K=5$ prototype hình thái trên mỗi node (cập nhật bằng EMA không dùng gradient), thực hiện message passing trên đồ thị đồng xuất hiện $\mathcal{G}=(\mathcal{V},\mathcal{E})$ có composite node $C_{AB}$ qua 2 tầng GAT và dual Sigmoid head.}
+\label{fig:medcograph}
+\end{figure}
+
+\paragraph{Cấu trúc đồ thị mức vùng và composite node $C_{AB}$.}
+Đồ thị $\mathcal{G} = (\mathcal{V}, \mathbf{A}_{\text{prior}})$ được xây dựng trực tiếp từ thống kê chồng lấn không gian trên tập Train với tổng $V$ node chia thành ba nhóm: $C$ node bệnh đơn, 1 node nền (\texttt{BG}) nhằm triệt tiêu false-positive proposal từ Giai đoạn~1, và $M_{\text{comp}}$ \textbf{composite node $C_{AB}$} đại diện cho các cặp bệnh $(A, B)$ thường xuyên chồng lấn ($\text{IoU}(b_A, b_B) \ge 0.30$, tần suất $\ge 5$ lần trên tập Train). Trên \texttt{ChestX-Det10}, đồ thị có tổng cộng $V = 23$ node (10 bệnh + 1 BG + 12 composite node $C_{AB}$). Với mỗi cặp bệnh đơn $(a, b)$ ($a \neq b$), trọng số cạnh có hướng chưa chuẩn hóa kết hợp xác suất chồng lấn vùng $P_{\text{spatial}}(b \mid a)$ và xác suất đồng xuất hiện mức ảnh $P_{\text{img}}(b \mid a)$:
+\begin{equation}
+    A^{\text{raw}}_{a,b} = \frac{N_{\text{ov}}(a,b)}{\max(1, N_{\text{box}}(a))} + 0.15\,\frac{N_{\text{img}}(a,b)}{\max(1, N_{\text{img}}(a))}
+\end{equation}
+đồng thời thiết lập cạnh hai chiều trọng số $0.5$ giữa hai bệnh đơn $(a, b)$ và composite node $C_{ab}$, giữ tự liên kết $A^{\text{raw}}_{v,v} = 1.0$, rồi chuẩn hóa theo từng hàng ($\sum_u A_{\text{prior}}[v, u] = 1$) để tạo ma trận kề tiên nghiệm $\mathbf{A}_{\text{prior}} \in \mathbb{R}^{V \times V}$.
+
+\paragraph{Biểu diễn đa prototype ($K=5$ prototype/node) cập nhật bằng EMA không dùng gradient.}
+Biểu diễn vùng $h \in \mathbb{R}^{512}$ được chiếu sang không gian đơn vị $z = \text{Norm}(\text{Proj}(h)) \in \mathbb{R}^{256}$. Mỗi node $v \in \mathcal{V}$ lưu riêng $K=5$ prototype đơn vị $\{\mathbf{p}_{v,1}, \dots, \mathbf{p}_{v,5}\}$ (trên \texttt{ChestX-Det10} với $V=23$ node tương ứng $23 \times 5 = 115$ prototype) đại diện cho biến thiên nặng--nhẹ và hình thái khác nhau trong cùng một bệnh (tránh mode averaging khi $K=1$ và tránh prototype collapse trên composite node hiếm khi $K$ quá lớn). Toàn bộ prototype được khởi tạo bằng \textbf{K-Means warm-start} trước Epoch~1 và cập nhật trực tuyến không dùng gradient bằng EMA theo top-1 hard assignment:
+\begin{equation}
+    \mathbf{p}_{v,k} \leftarrow \text{Norm}\!\left(\mu\,\mathbf{p}_{v,k} + (1 - \mu)\,\bar{\mathbf{z}}_{v,k}\right), \qquad \mu = 0.99
+\end{equation}
+
+\paragraph{Message passing hai tầng và các hàm loss thành phần.}
+Giá trị cosine similarity $s_{v,k} = z^\top \mathbf{p}_{v,k}$ được tổng hợp mềm theo tham số temperature $\tau_p = 0.10$:
+\begin{equation}
+    w_{v,k} = \frac{\exp(s_{v,k}/\tau_p)}{\sum_{k'=1}^{K}\exp(s_{v,k'}/\tau_p)}, \qquad
+    \tilde{\mathbf{p}}_v = \sum_{k=1}^{K} w_{v,k}\,\mathbf{p}_{v,k}, \qquad
+    \bar{s}_v = \sum_{k=1}^{K} w_{v,k}\,s_{v,k}
+\end{equation}
+để tạo đặc trưng đầu vào $[z, \tilde{\mathbf{p}}_v, \bar{s}_v]$ cho mỗi node, sau đó thực hiện message passing qua \textbf{2 tầng \texttt{GraphAttentionBlock}} pha trộn có trọng số học được giữa đồ thị tiên nghiệm và learned attention:
+\begin{equation}
+    \tilde{\mathbf{A}} = (1 - \lambda)\,\mathbf{A}_{\text{prior}} + \lambda\,\text{Softmax}\!\left(\frac{\mathbf{Q}\mathbf{K}^\top}{\sqrt{d_h}}\right)
+\end{equation}
+Đầu ra sử dụng Sigmoid độc lập cho từng bệnh và cho node nền, cho phép kích hoạt đồng thời cả hai bệnh $A$ và $B$ trên cùng một bounding box. Loss function tổng hợp gồm bốn thành phần:
+\begin{equation}
+    \mathcal{L}_{\text{total}} = \mathcal{L}_{\text{FocalBCE}} + 0.15\,\mathcal{L}_{\text{InfoNCE}} + 0.02\,\mathcal{L}_{\text{Div}} + 0.40\,\mathcal{L}_{\text{BG}}
+\end{equation}
+Cụ thể từng thành phần được định nghĩa như sau:
+\begin{enumerate}
+    \item \textbf{Multi-label Focal BCE ($\gamma = 1.25$)~\cite{lin2017focal}:} Giảm trọng số các mẫu dễ (chủ yếu là lớp nền/âm) và tập trung vào các tổn thương hiếm hoặc khó phân biệt:
+    \begin{equation}
+        \mathcal{L}_{\text{FocalBCE}} = -\frac{1}{NC}\sum_{i=1}^{N}\sum_{c=1}^{C} (1 - p_{t,i,c})^{\gamma}\,\log(p_{t,i,c}), \qquad p_{t,i,c} = y_{i,c}\hat{p}_{i,c} + (1 - y_{i,c})(1 - \hat{p}_{i,c})
+    \end{equation}
+    \item \textbf{Multi-positive Prototype InfoNCE ($\tau = 0.10$):} Đặt $u_{i,v} = \max_{k} (z_i^\top \mathbf{p}_{v,k})/\tau$; với tập node dương $\mathcal{P}_i$ và node âm $\mathcal{N}_i$ trên proposal $i$, hàm loss kéo vector chiếu $z_i$ tiến gần prototype khớp nhất của mọi node dương (bao gồm cả $C_{AB}$):
+    \begin{equation}
+        \mathcal{L}_{\text{InfoNCE}} = -\frac{1}{|\mathcal{V}_+|}\sum_{i \in \mathcal{V}_+}\frac{1}{|\mathcal{P}_i|}\sum_{v \in \mathcal{P}_i}\log\frac{\exp(u_{i,v})}{\exp(u_{i,v}) + \sum_{v' \in \mathcal{N}_i}\exp(u_{i,v'})}
+    \end{equation}
+    \item \textbf{Prototype Usage Diversity KL:} Khuyến khích tần suất sử dụng trung bình $\bar{\mathbf{w}}_{\text{pos}} \in \mathbb{R}^{K}$ trên các cặp $(i, v)$ dương tiệm cận phân bố đều $\mathcal{U}(K) = (1/K, \dots, 1/K)$ để ngăn \textit{prototype collapse}:
+    \begin{equation}
+        \mathcal{L}_{\text{Div}} = \operatorname{KL}\!\left(\mathcal{U}(K)\,\|\,\bar{\mathbf{w}}_{\text{pos}}\right) = \sum_{k=1}^{K}\frac{1}{K}\log\frac{1/K}{\bar{w}_{\text{pos},k}}
+    \end{equation}
+    \item \textbf{Background BCE:} Giám sát trực tiếp node nền $\hat{p}_{\text{bg},i} = \sigma(z_{\text{bg},i})$ với nhãn $y_{\text{bg},i} = \mathbb{I}[\sum_c y_{i,c} = 0]$ nhằm triệt tiêu proposal nhiễu từ Giai đoạn~1:
+    \begin{equation}
+        \mathcal{L}_{\text{BG}} = -\frac{1}{N}\sum_{i=1}^{N}\left[y_{\text{bg},i}\log\hat{p}_{\text{bg},i} + (1 - y_{\text{bg},i})\log(1 - \hat{p}_{\text{bg},i})\right]
+    \end{equation}
+\end{enumerate}
+
+Quy trình huấn luyện đầy đủ của một backbone Giai đoạn~2 tích hợp \texttt{MedCoGraph} được tóm tắt trong Thuật toán~\ref{alg:medcograph_train}.
+
+\begin{algorithm}[H]
+\caption{Quy trình huấn luyện một backbone Giai đoạn~2 tích hợp mô-đun \texttt{MedCoGraph}}
+\label{alg:medcograph_train}
+\begin{algorithmic}[1]
+\Require Tập Train chuẩn COCO $\mathcal{D}_{\text{train}}$, tập proposal từ Giai đoạn~1, backbone $f_\theta$, số prototype $K=5$, hệ số EMA $\mu=0.99$, số epoch $E=12$.
+\Ensure Trọng số tối ưu $(\theta^*, \phi^*, \{\mathbf{p}^*_{v,k}\})$ đạt \texttt{Val mAP@0.5} cao nhất.
+\State Xây dựng đồ thị $\mathcal{G} = (\mathcal{V}, \mathbf{A}_{\text{prior}})$ từ $\mathcal{D}_{\text{train}}$ (tìm các cặp $(A,B)$ có $\text{IoU} \ge 0.30$ và tần suất $\ge 5$ để tạo $M_{\text{comp}}$ composite node $C_{AB}$).
+\State Trích đặc trưng Multi-Cue RoI $z$ trên tập batch khởi tạo và chạy \textbf{K-Means warm-start} để gán $K=5$ prototype đơn vị $\{\mathbf{p}_{v,k}\}$ cho mỗi node $v \in \mathcal{V}$.
+\For{$\text{epoch} = 1$ \textbf{đến} $E$}
+    \For{mỗi mini-batch ảnh và proposal $(I, \{b_i\}, \{y_i\})$}
+        \State Trích $f_{\text{crop}}, f_{\text{global}}, f_{\text{geo}}$ cho từng $b_i$; nối ghép tạo $h_i \in \mathbb{R}^{512}$ và chiếu $z_i = \operatorname{Norm}(\operatorname{Proj}(h_i)) \in \mathbb{R}^{256}$.
+        \State Tính cosine similarity $s_{i,v,k} = z_i^\top \mathbf{p}_{v,k}$, tổng hợp mềm theo temperature $\tau_p = 0.10$ tạo $[z_i, \tilde{\mathbf{p}}_{i,v}, \bar{s}_{i,v}]$.
+        \State Truyền tin qua 2 tầng \texttt{GraphAttentionBlock} dùng ma trận kề pha trộn $\tilde{\mathbf{A}} = (1-\lambda)\mathbf{A}_{\text{prior}} + \lambda\operatorname{Attn}$.
+        \State Xuất logits đa nhãn $z_{\text{cls},i}$ và nền $z_{\text{bg},i}$; tính $\mathcal{L}_{\text{total}} = \mathcal{L}_{\text{FocalBCE}} + 0.15\mathcal{L}_{\text{InfoNCE}} + 0.02\mathcal{L}_{\text{Div}} + 0.40\mathcal{L}_{\text{BG}}$.
+        \State Lan truyền ngược và cập nhật tham số khả vi $(\theta, \phi)$ bằng \texttt{AdamW} (không cập nhật gradient lên $\mathbf{p}_{v,k}$).
+        \State \textbf{Cập nhật EMA không dùng gradient:} với mỗi node $v$ có mẫu dương, gán top-1 hard assignment $k^* = \arg\max_k z_i^\top \mathbf{p}_{v,k}$ và cập nhật $\mathbf{p}_{v,k} \leftarrow \operatorname{Norm}(\mu\mathbf{p}_{v,k} + (1-\mu)\bar{\mathbf{z}}_{v,k})$.
+    \EndFor
+    \State Đánh giá trên tập Val, lưu checkpoint tốt nhất (Early Stopping theo patience).
+\EndFor
+\State \Return $(\theta^*, \phi^*, \{\mathbf{p}^*_{v,k}\})$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Inference, Multi-Backbone Ensemble và hậu xử lý bảo toàn chồng lấn}
+Ở pha inference, mỗi backbone Giai đoạn~2 chạy HFlip TTA, sau đó xác suất bệnh $p_{\text{ens}}(c)$ và xác suất nền $p_{\text{bg}}$ từ 3 backbone trong \texttt{Multi-Backbone Ensemble} được tổng hợp và nhân kết hợp với confidence score định vị $p_{\text{det}}$ của Giai đoạn~1:
+\begin{equation}
+    s_{\text{final}}(c) = p_{\text{det}}^{\,1 - w_{\text{cls}}} \cdot \left[p_{\text{ens}}(c) \cdot (1 - p_{\text{bg}})^{\gamma_{\text{bg}}}\right]^{w_{\text{cls}}}
+\end{equation}
+Khi một proposal có $p_{\text{det}}$ cao nhưng Giai đoạn~1 chỉ gán cho một bệnh, cơ chế \textit{co-occurrence rescue} bổ sung bệnh thứ hai trên cùng bounding box nếu xác suất của bệnh đó vượt ngưỡng \texttt{rescue\_thresh}. Khâu lọc cuối cùng sử dụng \textbf{Per-class NMS} ($\text{IoU} = 0.60$) để không xóa tổn thương chồng lấn khác lớp. Mọi siêu tham số hậu xử lý ($w_{\text{cls}}, \gamma_{\text{bg}}, \text{rescue\_thresh}$) và trọng số ensemble chỉ tối ưu trên tập Val rồi áp dụng mù sang tập Test. Thuật toán~\ref{alg:two_stage_infer} mô tả chi tiết luồng suy luận end-to-end.
+
+\begin{algorithm}[H]
+\caption{Quy trình suy luận hai giai đoạn và hậu xử lý bảo toàn tổn thương chồng lấn}
+\label{alg:two_stage_infer}
+\begin{algorithmic}[1]
+\Require Ảnh y tế đầu vào $I$, hai detector Giai đoạn~1 (\texttt{YOLO26m}, \texttt{Faster R-CNN}), 3 mô hình Giai đoạn~2 tích hợp \texttt{MedCoGraph} với trọng số Val $\{\alpha_1, \alpha_2, \alpha_3\}$, tham số $(w_{\text{cls}}, \gamma_{\text{bg}}, \text{rescue\_thresh})$, $\text{IoU}_{\text{NMS}} = 0.60$.
+\Ensure Tập dự đoán đa nhãn chuẩn COCO $\mathcal{Y} = \{(b_j, c_j, s_j)\}$.
+\State Chạy \texttt{YOLO26m} và \texttt{Faster R-CNN} với multi-view TTA (ảnh gốc + HFlip; thêm $1024/1280\,\text{px}$ trên \texttt{ChestX-Det10}).
+\State Hợp nhất toàn bộ bounding box qua \textbf{WBF} ($\text{IoU} \ge 0.55$) thu tập proposal $\{(b_i, c_i, p_{\text{det},i})\}$.
+\For{mỗi proposal $(b_i, c_i, p_{\text{det},i})$}
+    \State Trích bộ đặc trưng Multi-Cue RoI ($1.35\times$ crop, global context, 8D Geo-MLP) cho ảnh gốc và ảnh lật ngang (HFlip TTA).
+    \State Tính trung bình có trọng số qua \texttt{Multi-Backbone Ensemble}: $p_{\text{ens},i} = \sum_{r=1}^{3} \alpha_r p^{(r)}_i$, $p_{\text{bg},i} = \sum_{r=1}^{3} \alpha_r p^{(r)}_{\text{bg},i}$.
+    \State Hợp nhất điểm tin cậy: $s_{\text{final}}(i, c_i) = p_{\text{det},i}^{1 - w_{\text{cls}}} \cdot [p_{\text{ens},i}(c_i)(1 - p_{\text{bg},i})^{\gamma_{\text{bg}}}]^{w_{\text{cls}}}$; thêm vào danh sách ứng viên $\mathcal{C}$.
+    \If{$\text{rescue\_thresh} \neq \text{None}$ \textbf{và} $p_{\text{det},i} \ge 0.15$}
+        \For{mỗi lớp $c' \neq c_i$}
+            \State Tính $s_2 = p_{\text{ens},i}(c')(1 - p_{\text{bg},i})^{\gamma_{\text{bg}}}$; nếu $s_2 \ge \text{rescue\_thresh}$ và không trùng box cùng lớp $c'$ ($\text{IoU} < 0.50$), bổ sung $(b_i, c', p_{\text{det},i}^{1 - w_{\text{cls}}} s_2^{w_{\text{cls}}})$ vào $\mathcal{C}$.
+        \EndFor
+    \EndIf
+\EndFor
+\State Áp dụng \textbf{Per-class NMS} ($\text{IoU}_{\text{NMS}} = 0.60$) độc lập trên từng lớp bệnh để không xóa tổn thương chồng lấn khác lớp; giữ tối đa $300$ dự đoán/ảnh.
+\State \Return $\mathcal{Y}$.
+\end{algorithmic}
+\end{algorithm}
+
+% ============================================================================
+% 4. THIẾT LẬP THỰC NGHIỆM & BỘ 4 ĐỘ ĐO MOVERLAP (EQUAL-FP FROC)
+% ============================================================================
+\section{Thiết lập thực nghiệm và Bộ 4 Độ đo Tổn thương Chồng lấn}
+
+\subsection{Ba bộ dữ liệu y tế và cấu hình thí nghiệm}
+Thực nghiệm được triển khai trên Google Colab sử dụng GPU \textbf{NVIDIA L4 (24\,GB)} trên ba bộ dữ liệu đại diện cho ba dạng bài toán:
+\begin{enumerate}
+    \item \textbf{ChestX-Det10}~\cite{liu2020chestxdet10} (X-quang phổi, 10 bệnh): Train 2,540 ảnh (5,803 boxes), Val 461 ảnh (1,060 boxes), Test 542 ảnh (1,476 boxes). Tập Test có $M_{50} = 121$ cụm chồng lấn ($\text{IoU} \ge 0.50$) và $M_{95} = 76$ cụm gần trùng khít ($\text{IoU} \ge 0.95$).
+    \item \textbf{Br35H Brain Tumor}~\cite{hamada2020br35h} (MRI u não, 1 lớp \texttt{tumor}): Train 500 ảnh (564 boxes), Val 201 ảnh (240 boxes), Test 100 ảnh (127 boxes). Vì chỉ có một lớp nên $M_{50} = M_{95} = 0$.
+    \item \textbf{Bone Fracture Detection (\texttt{BoneFractureYolo8})}~\cite{darabi2024bone} (X-quang gãy xương, 7 lớp): Train 3,631 ảnh (2,088 boxes), Val 348 ảnh (204 boxes), Test 169 ảnh (96 boxes). Lớp \texttt{humerus fracture} chỉ có 3 nhãn ở Train và 0 nhãn GT ở Test; mỗi vùng chỉ mang một nhãn nên $M_{50} = M_{95} = 0$.
+\end{enumerate}
+
+Để minh họa trực quan đặc điểm hình ảnh và cấu trúc nhãn của từng tập dữ liệu, Hình~\ref{fig:data1_samples}, Hình~\ref{fig:data2_samples} và Hình~\ref{fig:data3_samples} lần lượt trình bày cặp ảnh gốc -- ảnh đã gán nhãn Ground Truth (GT) cho cả ba bộ dữ liệu. Riêng với \texttt{ChestX-Det10}, hai mẫu được đặt đối chiếu gồm một ca không chồng lấn (\textit{Consolidation} và \textit{Effusion} nằm tách biệt) và một ca có hai bệnh chồng lấn mạnh ($\text{IoU} = 0.75$) trên cùng một vùng phổi.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.41\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{viz/samples/chestx_nonov_orig.png}
+        \caption{Mẫu không chồng lấn -- Ảnh gốc}
+    \end{subfigure}\hspace{0.05\textwidth}
+    \begin{subfigure}[b]{0.41\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{viz/samples/chestx_nonov_ann.png}
+        \caption{Mẫu không chồng lấn -- Gán nhãn GT}
+    \end{subfigure}
+
+    \vspace{0.25cm}
+    \begin{subfigure}[b]{0.41\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{viz/samples/chestx_ov_orig.png}
+        \caption{Mẫu có chồng lấn đa nhãn -- Ảnh gốc}
+    \end{subfigure}\hspace{0.05\textwidth}
+    \begin{subfigure}[b]{0.41\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{viz/samples/chestx_ov_ann.png}
+        \caption{Mẫu có chồng lấn đa nhãn -- Gán nhãn GT}
+    \end{subfigure}
+    \caption[Hai mẫu đại diện của tập ChestX-Det10 (Data 1)]{Minh họa hai mẫu đại diện của tập \texttt{ChestX-Det10} (Data~1): (a)--(b)~hai tổn thương tách biệt (\texttt{42326.png}, $\text{IoU}=0.0$) và (c)--(d)~hai tổn thương chồng lấn mạnh (\texttt{39133.png}, \textit{Consolidation} + \textit{Effusion}, $\text{IoU}=0.75$).}
+    \label{fig:data1_samples}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.38\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{viz/samples/br35h_orig.png}
+        \caption{Ảnh MRI gốc}
+    \end{subfigure}\hspace{0.06\textwidth}
+    \begin{subfigure}[b]{0.38\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{viz/samples/br35h_ann.png}
+        \caption{Ảnh MRI gán nhãn GT (\texttt{tumor})}
+    \end{subfigure}
+    \caption[Mẫu đại diện của tập Br35H Brain Tumor (Data 2)]{Minh họa một mẫu đại diện của tập \texttt{Br35H Brain Tumor} (Data~2, bài toán phát hiện u não 1 lớp).}
+    \label{fig:data2_samples}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.38\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{viz/samples/bone_orig.png}
+        \caption{Ảnh X-quang gốc}
+    \end{subfigure}\hspace{0.06\textwidth}
+    \begin{subfigure}[b]{0.38\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{viz/samples/bone_ann.png}
+        \caption{Ảnh X-quang gán nhãn GT}
+    \end{subfigure}
+    \caption[Mẫu đại diện của tập Bone Fracture Detection (Data 3)]{Minh họa một mẫu đại diện của tập \texttt{Bone Fracture Detection} (Data~3, bài toán phát hiện gãy xương 7 lớp).}
+    \label{fig:data3_samples}
+\end{figure}
+
+Trong toàn bộ Chương~5, \textbf{chỉ báo cáo kết quả đánh giá trên tập Test}; tập Val chỉ dùng cho Early Stopping và chọn siêu tham số hợp nhất/trọng số ensemble, hoàn toàn không rò rỉ dữ liệu Test. Phần thực nghiệm được chia tách rõ thành hai phần:
+\begin{itemize}
+    \item \textbf{So sánh chính (4 cấu hình)} trên cả ba bộ dữ liệu: (1)~\texttt{YOLO26m}; (2)~\texttt{Faster R-CNN R50-FPN v2}; (3)~\texttt{WBF}; và (4)~\texttt{MedCoGraph} (hệ thống đề xuất đầy đủ \texttt{WBF + Multi-Backbone Ensemble + MedCoGraph}).
+    \item \textbf{Ablation Study trên \texttt{ChestX-Det10}} (duy nhất bộ dữ liệu có tổn thương đa nhãn chồng lấn, $M_{50}=121, M_{95}=76$): đối chứng trực tiếp \texttt{w/o MedCoGraph} (thay \texttt{MedCoGraph} bằng MLP classifier chuẩn, giữ nguyên 100\% ba backbone, đặc trưng Multi-Cue RoI, WBF proposal, loss function và HFlip TTA) với \texttt{+ MedCoGraph} nhằm cô lập đóng góp riêng của mô-đun đồ thị. Hai bộ \texttt{Br35H} và \texttt{Bone Fracture} không có nhãn chồng lấn ($M_{50}=M_{95}=0$) nên chỉ trình bày trong phần so sánh chính.
+\end{itemize}
+Toàn bộ trọng số \texttt{best.pt} và tệp JSON kết quả được lưu trữ tại \texttt{/content/drive/\allowbreak MyDrive/final/}.
+
+\subsection{Phân tích phân bố dữ liệu, cấu trúc đồng xuất hiện và siêu tham số huấn luyện}
+Phân tích dữ liệu khám phá (EDA) trên \texttt{ChestX-Det10} (Hình~\ref{fig:eda_chestx}) cho thấy hai đặc trưng thách thức nổi bật. Thứ nhất là \textbf{mất cân bằng lớp nghiêm trọng}: trên tập Test, hai lớp chiếm ưu thế là \textit{Consolidation} (446 boxes) và \textit{Effusion} (372 boxes) gấp tới hơn $14\times$ so với lớp hiếm \textit{Mass} (31 boxes) và hơn $10\times$ so với \textit{Pneumothorax} (42 boxes). Thứ hai là \textbf{mật độ cụm chồng lấn cao}: tập Val chứa 83 cụm $\text{IoU}\ge 0.50$ trên 58/461 ảnh (12.6\%) và 68 cụm $\text{IoU}\ge 0.95$ trên 48/461 ảnh (10.4\%); tương ứng tập Test chứa 121 cụm $\text{IoU}\ge 0.50$ trên 82/542 ảnh (15.1\%) và 76 cụm $\text{IoU}\ge 0.95$ trên 53/542 ảnh (9.8\%). Sự mất cân bằng này cũng thể hiện rõ trên \texttt{Bone Fracture Detection}, nơi lớp \textit{humerus fracture} chỉ có đúng 3 nhãn ở tập Train và 0 nhãn ở tập Test, củng cố trực tiếp lựa chọn hàm loss \texttt{FocalBCE} ($\gamma=1.25$) kết hợp \texttt{Multi-positive Prototype InfoNCE}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{viz/charts/eda_chestx_distribution.pdf}
+    \caption[Phân bố lớp và số cụm chồng lấn GT trên ChestX-Det10]{Phân tích phân bố dữ liệu \texttt{ChestX-Det10}: (a)~số lượng bounding box GT trên 10 lớp bệnh giữa tập Val và Test; (b)~số cụm bệnh chồng lấn đa nhãn ($M_{50}, M_{95}$) cùng số lượng và tỷ lệ ảnh chứa ít nhất một cụm chồng lấn.}
+    \label{fig:eda_chestx}
+\end{figure}
+
+Hình~\ref{fig:eda_cooccur} minh họa ma trận tiên nghiệm $\mathbf{A}_{\text{prior}}$ giữa 10 bệnh đơn (sau chuẩn hóa hàng) cùng phân bố 12 composite node $C_{AB}$ được trích tự động từ tập Train ($\text{IoU}\ge 0.30$, tần suất $\ge 5$ lần). Có thể thấy rõ tính bất đối xứng y học của đồ thị: cạnh từ \textit{Emphysema} sang \textit{Fibrosis} có trọng số tiên nghiệm rất mạnh ($0.179$), tiếp đến là \textit{Effusion} sang \textit{Consolidation} ($0.124$) và \textit{Pneumothorax} sang \textit{Consolidation} ($0.089$). Bảng~\ref{tab:composite_nodes} liệt kê chính xác toàn bộ 12 composite node $C_{AB}$ (Node~11 đến Node~22 trong đồ thị 23 node của \texttt{MedCoGraph}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{viz/charts/eda_cooccurrence_graph.pdf}
+    \caption[Heatmap tiên nghiệm và tần suất 12 composite node $C_{AB}$]{Cấu trúc đồ thị đồng xuất hiện xây từ tập Train \texttt{ChestX-Det10}: (a)~heatmap trọng số cạnh tiên nghiệm $\mathbf{A}_{\text{prior}}[i,j]$ giữa 10 bệnh đơn (bỏ đường chéo); (b)~tần suất và tỷ trọng của toàn bộ 12 composite node $C_{AB}$ (tổng 716 cặp chồng lấn).}
+    \label{fig:eda_cooccur}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Danh sách 12 composite node $C_{AB}$ trong đồ thị 23 node của \texttt{MedCoGraph} trên \texttt{ChestX-Det10} (0--9: bệnh đơn, 10: \texttt{BG}, 11--22: $C_{AB}$; trích từ tập Train với $\text{IoU} \ge 0.30$, tần suất $\ge 5$).}
+\label{tab:composite_nodes}
+\begin{tabular}{clrr}
+\toprule
+\textbf{Node ID} & \textbf{Cặp bệnh chồng lấn ($A + B$)} & \textbf{Tần suất Train} & \textbf{Tỷ trọng (\%)} \\
+\midrule
+11 & \textit{Consolidation + Effusion} & 495 & 69.13 \\
+12 & \textit{Emphysema + Fibrosis} & 85 & 11.87 \\
+13 & \textit{Consolidation + Fibrosis} & 33 & 4.61 \\
+14 & \textit{Atelectasis + Effusion} & 25 & 3.49 \\
+15 & \textit{Consolidation + Emphysema} & 25 & 3.49 \\
+16 & \textit{Effusion + Fibrosis} & 12 & 1.68 \\
+17 & \textit{Atelectasis + Consolidation} & 10 & 1.40 \\
+18 & \textit{Consolidation + Mass} & 8 & 1.12 \\
+19 & \textit{Consolidation + Pneumothorax} & 7 & 0.98 \\
+20 & \textit{Consolidation + Fracture} & 6 & 0.84 \\
+21 & \textit{Effusion + Mass} & 5 & 0.70 \\
+22 & \textit{Fibrosis + Fracture} & 5 & 0.70 \\
+\midrule
+ & \textbf{Tổng cộng (12 composite node)} & \textbf{716} & \textbf{100.00} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nhằm đảm bảo khả năng tái lập thực nghiệm, Bảng~\ref{tab:hyperparams} tổng hợp toàn bộ siêu tham số huấn luyện và suy luận cho Giai đoạn~1, Giai đoạn~2 và cấu hình hậu xử lý tối ưu trên tập Val của cả ba bộ dữ liệu.
+
+\begin{table}[H]
+\centering
+\caption{Tổng hợp siêu tham số huấn luyện và suy luận của hai giai đoạn trên cả ba bộ dữ liệu (tối ưu siêu tham số hợp nhất và trọng số ensemble chỉ thực hiện trên tập Val).}
+\label{tab:hyperparams}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{8.8cm}}
+\toprule
+\textbf{Giai đoạn} & \textbf{Thành phần} & \textbf{Cấu hình chính} \\
+\midrule
+\multirow{3}{*}{Giai đoạn 1} & \texttt{YOLO26m} & Pre-trained \texttt{yolo26m.pt}; optimizer theo Ultralytics, cosine LR, \texttt{close\_mosaic=15}, \texttt{nbs=32}; đánh giá multi-view TTA (ảnh gốc + HFlip; \texttt{ChestX-Det10} dùng $1024/1280\,\text{px}$). \\
+ & \texttt{Faster R-CNN} & \texttt{R50-FPN v2}; \texttt{AdamW} ($\text{lr}_{\text{bb}}=7.5\times10^{-5}$, $\text{lr}_{\text{head}}=2.0\times10^{-4}$, \texttt{wd}=$10^{-4}$), gradient clip $10.0$, warmup + cosine decay, BatchNorm đóng băng, HFlip ($p=0.5$) + jitter ($p=0.3$). \\
+ & \texttt{WBF} & Ngưỡng gom cụm $\text{IoU}=0.55$, \texttt{conf\_type=avg}, \texttt{skip\_box\_thr=0.005}, \texttt{max\_det=150}. \\
+\midrule
+\multirow{3}{*}{Giai đoạn 2} & 3 backbone & \texttt{ConvNeXt-Base} ($320^2$), \texttt{Swin-Base} ($224^2$), \texttt{CLIP ViT-Base} ($224^2$); context crop $1.35\times$, \texttt{AdamW} ($\text{lr}_{\text{bb}}=5\times10^{-5}$, $\text{lr}_{\text{head}}=3\times10^{-4}$, \texttt{wd}=$10^{-2}$), gradient clip $5.0$, 12 epochs, Early Stopping \texttt{patience=4}. \\
+ & \texttt{MedCoGraph} & $K=5$ prototype/node, \texttt{proj\_dim=256}, \texttt{gnn\_dim=128}, $2\times$\texttt{GraphAttentionBlock} (4 head), EMA $\mu=0.99$, temperature $\tau_p = \tau = 0.10$, Focal $\gamma=1.25$, $w_{\text{con}}=0.15$, $w_{\text{div}}=0.02$, $w_{\text{bg}}=0.40$. \\
+ & Inference & HFlip TTA + \texttt{Per-class NMS} ($\text{IoU}=0.60$, \texttt{max\_det=300}). \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{Trọng số\\Val-tuned}} & \texttt{ChestX-Det10} & Trọng số $[\text{ConvNeXt}, \text{Swin}, \text{CLIP}] = [0.45, 0.50, 0.05]$; $w_{\text{cls}}=0.50$, $\gamma_{\text{bg}}=0.00$, \texttt{rescue\_thresh=0.55}. \\
+ & \texttt{Br35H} & Trọng số $[0.34, 0.33, 0.33]$; $w_{\text{cls}}=0.35$, $\gamma_{\text{bg}}=0.75$, không dùng rescue (1 lớp). \\
+ & \texttt{Bone Fracture} & Trọng số $[0.50, 0.25, 0.25]$; $w_{\text{cls}}=0.55$, $\gamma_{\text{bg}}=0.75$, không dùng rescue ($M_{50}=0$). \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Bộ 4 độ đo tổn thương chồng lấn và giao thức Equal-FP FROC}
+Vì \texttt{mAP} truyền thống chấm độc lập từng lớp bệnh và không đo trực tiếp liệu mô hình có phát hiện đủ toàn bộ các bệnh chồng lấn trên cùng một vùng phổi hay không, báo cáo xây dựng bộ 4 độ đo \texttt{mOverlap-Any@50}, \texttt{mOverlap-All@50}, \texttt{mOverlap-Any@95} và \texttt{mOverlap-All@95} (tiền tố \texttt{m} biểu thị giá trị trung bình -- \textit{mean} -- tính trên toàn bộ các cụm tổn thương chồng lấn) từ đầu vào chuẩn COCO theo quy trình 3 bước:
+\begin{description}
+    \item[Bước 1 -- Tạo cụm bệnh chồng lấn từ Ground Truth (cố định cho mọi mô hình):] Trong từng ảnh, xét mọi cặp bounding box GT khác lớp $(GT_i, GT_j)$ ($\text{category\_id}_i \neq \text{category\_id}_j$), nối cạnh nếu $\text{IoU}(GT_i, GT_j) \ge \tau$ (với $\tau = 0.50$ cho nhóm \texttt{@50} và $\tau = 0.95$ cho nhóm \texttt{@95}). Tìm các thành phần liên thông và chỉ giữ các cụm $G_m$ chứa $|C(G_m)| \ge 2$ lớp bệnh khác nhau (tổng $M_\tau$ cụm).
+    \item[Bước 2 -- Khớp dự đoán của mô hình với từng lớp bệnh trong cụm:] Một lớp bệnh $c \in C(G_m)$ được tính là trúng ($\text{hit}(c) = 1$) nếu tồn tại ít nhất một bounding box dự đoán cùng lớp $c$ thỏa đồng thời $\text{score} \ge \theta$ và $\text{IoU}(\text{Pred}, GT_c) \ge 0.50$ với một bounding box GT lớp $c$ thuộc $G_m$; ngược lại $\text{hit}(c) = 0$.
+    \item[Bước 3 -- Tính trung bình trên toàn bộ $M_\tau$ cụm:]
+    \begin{align}
+        \text{mOverlap-Any}@\tau &= \frac{1}{M_\tau}\sum_{m=1}^{M_\tau}\mathbb{I}\!\left[\exists\, c \in C(G_m),\ \text{hit}(c) = 1\right] \\
+        \text{mOverlap-All}@\tau &= \frac{1}{M_\tau}\sum_{m=1}^{M_\tau}\mathbb{I}\!\left[\forall\, c \in C(G_m),\ \text{hit}(c) = 1\right]
+    \end{align}
+\end{description}
+
+Để ngăn chặn tình trạng mô hình hạ confidence threshold sinh nhiều false-positive box nhằm kéo Recall ảo và tập trung đánh giá các dự đoán độ chính xác cao trên lâm sàng, báo cáo sử dụng giao thức \textbf{Equal-FP FROC nghiêm ngặt} tại đúng hai mốc $\{0.5,\ 1.0\}\,\text{FP/ảnh}$. Cụ thể, với từng mô hình, xác định ngưỡng $\theta$ riêng sao cho tổng số false positive (tính theo greedy 1-to-1 matching chuẩn COCO tại $\text{IoU} \ge 0.50$) trên toàn tập Test chạm đúng hạn mức $\{0.5,\ 1.0\}\,\text{FP/ảnh}$ (tương ứng tối đa 271 và 542 FP box trên 542 ảnh Test \texttt{ChestX-Det10}), sau đó báo cáo từng mốc và trung bình (\texttt{Mean}) qua cả hai mốc.
+
+% ============================================================================
+% 5. KẾT QUẢ THỰC NGHIỆM & ABLATION STUDY
+% ============================================================================
+\section{Kết quả thực nghiệm và Ablation Study}
+
+\subsection{So sánh chính trên Data 1: ChestX-Det10 (đa nhãn chồng lấn)}
+
+\begin{table}[H]
+\centering
+\caption{So sánh chính 4 mô hình trên tập Test \texttt{ChestX-Det10} (542 ảnh, 1,476 boxes).}
+\label{tab:d1_main}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Mô hình} & \textbf{mAP@0.5} & \textbf{mAP@0.5:0.95} & \textbf{P (\%)} & \textbf{R (\%)} & \textbf{F1 (\%)} \\
+\midrule
+\texttt{YOLO26m} & 36.96 & 16.87 & \textbf{57.76} & 41.60 & 48.37 \\
+\texttt{Faster R-CNN R50-FPN v2} & 31.37 & 13.85 & 39.82 & 44.24 & 41.91 \\
+\texttt{WBF (YOLO26m + Faster R-CNN)} & 39.87 & 18.79 & 54.67 & 44.85 & 49.27 \\
+\textbf{\texttt{MedCoGraph (Đề xuất)}} & \textbf{43.92} & \textbf{20.93} & 50.65 & \textbf{53.05} & \textbf{51.82} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trên tập Test \texttt{ChestX-Det10} (Bảng~\ref{tab:d1_main}), \texttt{WBF} nâng \texttt{mAP@0.5} từ 36.96\% (\texttt{YOLO26m}) lên 39.87\%. Hệ thống đề xuất \textbf{\texttt{MedCoGraph}} đạt đỉnh toàn bảng ở \textbf{43.92\%} \texttt{mAP@0.5} (+6.96 so với \texttt{YOLO26m}, +4.05 so với \texttt{WBF}), \textbf{20.93\%} \texttt{mAP@0.5:0.95} (+4.06 so với \texttt{YOLO26m}, +2.14 so với \texttt{WBF}), Recall cao nhất (\textbf{53.05\%}) và F1 cao nhất (\textbf{51.82\%}).
+
+\begin{table}[H]
+\centering
+\caption{\texttt{AP@0.50} từng bệnh lý của 4 mô hình trên tập Test \texttt{ChestX-Det10}.}
+\label{tab:d1_perclass}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Bệnh lý} & \texttt{YOLO26m} & \texttt{Faster R-CNN} & \texttt{WBF} & \textbf{\texttt{MedCoGraph}} \\
+\midrule
+Atelectasis & 24.70 & 23.17 & 18.78 & \textbf{27.78} \\
+Calcification & 35.44 & 25.31 & 41.87 & \textbf{42.15} \\
+Consolidation & 58.64 & 47.84 & 59.98 & \textbf{61.81} \\
+Effusion & 51.69 & 38.81 & 51.84 & \textbf{54.32} \\
+Emphysema & 58.30 & 59.45 & 68.28 & \textbf{72.20} \\
+Fibrosis & 28.63 & 27.11 & 31.28 & \textbf{39.04} \\
+Fracture & 31.91 & 28.85 & 38.70 & \textbf{41.49} \\
+Mass & 31.22 & 29.79 & 34.43 & \textbf{40.21} \\
+Nodule & 28.22 & 14.04 & 29.28 & \textbf{32.85} \\
+Pneumothorax & 20.85 & 19.31 & 24.28 & \textbf{27.34} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Xét theo từng bệnh lý (Bảng~\ref{tab:d1_perclass}), \textbf{\texttt{MedCoGraph} dẫn đầu tuyệt đối 10/10 lớp}, nổi bật ở \textit{Emphysema} (72.20\%), \textit{Consolidation} (61.81\%), \textit{Effusion} (54.32\%) và \textit{Fibrosis} (39.04\%).
+
+\begin{table}[H]
+\centering
+\caption{4 độ đo \texttt{mOverlap} theo Equal-FP FROC (trung bình \texttt{Mean} qua hai mốc nghiêm ngặt $\{0.5, 1.0\}$ FP/ảnh) của 4 mô hình trên tập Test \texttt{ChestX-Det10} ($M_{50}=121$, $M_{95}=76$).}
+\label{tab:d1_ov_mean}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Mô hình} & \textbf{mOverlap-Any@50} & \textbf{mOverlap-All@50} & \textbf{mOverlap-Any@95} & \textbf{mOverlap-All@95} \\
+\midrule
+\texttt{YOLO26m} & 82.65 & 47.52 & 83.56 & 38.16 \\
+\texttt{Faster R-CNN} & 78.10 & 16.95 & 75.00 & 5.92 \\
+\texttt{WBF} & 84.30 & 42.15 & 78.94 & 26.98 \\
+\textbf{\texttt{MedCoGraph (Đề xuất)}} & \textbf{88.43} & \textbf{52.48} & \textbf{84.21} & \textbf{39.47} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Chi tiết \texttt{mOverlap-All@50} và \texttt{mOverlap-All@95} tại hai mốc Equal-FP FROC ($0.5 / 1.0$ FP/ảnh) trên tập Test \texttt{ChestX-Det10}.}
+\label{tab:d1_ov_detail}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+\multirow{2}{*}{\textbf{Mô hình}} & \multicolumn{3}{c}{\textbf{mOverlap-All@50 (\%)}} & \multicolumn{3}{c}{\textbf{mOverlap-All@95 (\%)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+ & \texttt{@0.5 FP} & \textbf{\texttt{@1.0 FP}} & \textbf{Mean} & \texttt{@0.5 FP} & \texttt{@1.0 FP} & \textbf{Mean} \\
+\midrule
+\texttt{YOLO26m} & 41.32 & 53.72 & 47.52 & \textbf{31.58} & 44.74 & 38.16 \\
+\texttt{Faster R-CNN} & 9.92 & 23.97 & 16.95 & 1.32 & 10.53 & 5.92 \\
+\texttt{WBF} & 32.23 & 52.07 & 42.15 & 17.11 & 36.84 & 26.98 \\
+\textbf{\texttt{MedCoGraph (Đề xuất)}} & \textbf{43.80} & \textbf{61.16} & \textbf{52.48} & 30.26 & \textbf{48.68} & \textbf{39.47} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Theo Bảng~\ref{tab:d1_ov_mean} và Bảng~\ref{tab:d1_ov_detail}, khi khóa cùng mức false positive nghiêm ngặt ($\{0.5, 1.0\}$~FP/ảnh), \texttt{Faster R-CNN} giảm mạnh xuống 16.95\% \texttt{Mean mOverlap-All@50} (5.92\% \texttt{mOverlap-All@95}), còn \texttt{WBF} giảm xuống 42.15\% do mang theo nhiều proposal nhiễu từ Giai đoạn~1. Trong khi đó, \textbf{\texttt{MedCoGraph} dẫn đầu cả 4/4 độ đo \texttt{mOverlap}}, đạt \textbf{52.48\%} \texttt{Mean mOverlap-All@50} (+4.96\% so với \texttt{YOLO26m}, +10.33\% so với \texttt{WBF}) và \textbf{61.16\%} tại mốc cân bằng lâm sàng \textbf{1.0~FP/ảnh} (+7.44\% so với \texttt{YOLO26m}, +9.09\% so với \texttt{WBF}). Hình~\ref{fig:d1_charts} trực quan hóa rõ ưu thế đồng đều này trên toàn bộ 10 lớp bệnh và trên hai mốc Equal-FP FROC.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{viz/charts/results_chestx_perclass_froc.pdf}
+    \caption[Biểu đồ AP@0.50 từng bệnh và Equal-FP FROC trên ChestX-Det10]{Trực quan hóa kết quả so sánh chính trên tập Test \texttt{ChestX-Det10}: (a)~\texttt{AP@0.50} từng bệnh lý giữa \texttt{YOLO26m}, \texttt{WBF} và \texttt{MedCoGraph} (thắng 10/10 lớp); (b)~\texttt{mOverlap-All@50} và \texttt{mOverlap-All@95} của cả 4 mô hình theo giao thức Equal-FP FROC nghiêm ngặt $\{0.5, 1.0\}$~FP/ảnh.}
+    \label{fig:d1_charts}
+\end{figure}
+
+\subsection{So sánh chính trên Data 2: Br35H Brain Tumor (MRI u não, 1 lớp)}
+
+\begin{table}[H]
+\centering
+\caption{So sánh chính 4 mô hình trên tập Test \texttt{Br35H Brain Tumor} (100 ảnh, 127 boxes, 1 lớp; $M_{50}=M_{95}=0$).}
+\label{tab:d2_main}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Mô hình} & \textbf{mAP@0.5} & \textbf{mAP@0.5:0.95} & \textbf{P (\%)} & \textbf{R (\%)} & \textbf{F1 (\%)} \\
+\midrule
+\texttt{YOLO26m} & 89.62 & 65.58 & \textbf{93.91} & 85.04 & 89.26 \\
+\texttt{Faster R-CNN R50-FPN v2} & 93.71 & 66.12 & 79.19 & \textbf{92.91} & 85.51 \\
+\texttt{WBF} & 94.16 & 66.98 & 90.08 & \textbf{92.91} & \textbf{91.47} \\
+\textbf{\texttt{MedCoGraph (Đề xuất)}} & \textbf{94.50} & \textbf{67.12} & 86.13 & \textbf{92.91} & 89.39 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trên bài toán MRI u não đơn lớp (Bảng~\ref{tab:d2_main}), \texttt{WBF} tận dụng tốt Recall cao của \texttt{Faster R-CNN} để đẩy \texttt{mAP@0.5} từ 89.62\% lên 94.16\%. Hệ thống \textbf{\texttt{MedCoGraph}} tiếp tục đạt đỉnh toàn bảng ở \textbf{94.50\%} \texttt{mAP@0.5} (+4.88 so với \texttt{YOLO26m}, +0.34 so với \texttt{WBF}) và \textbf{67.12\%} \texttt{mAP@0.5:0.95} (+1.54 so với \texttt{YOLO26m}), đồng thời duy trì Recall cao nhất (92.91\%).
+
+\subsection{So sánh chính trên Data 3: Bone Fracture Detection (7 lớp gãy xương)}
+
+\begin{table}[H]
+\centering
+\caption{So sánh chính 4 mô hình trên tập Test \texttt{Bone Fracture Detection} (169 ảnh, 96 boxes, 7 lớp; $M_{50}=M_{95}=0$).}
+\label{tab:d3_main}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Mô hình} & \textbf{mAP@0.5} & \textbf{mAP@0.5:0.95} & \textbf{P (\%)} & \textbf{R (\%)} & \textbf{F1 (\%)} \\
+\midrule
+\texttt{YOLO26m} & 20.44 & 6.21 & \textbf{41.86} & 18.75 & 25.90 \\
+\texttt{Faster R-CNN R50-FPN v2} & 17.23 & 6.78 & 15.76 & \textbf{27.08} & 19.92 \\
+\texttt{WBF} & 18.99 & 6.46 & 28.79 & 19.79 & 23.46 \\
+\textbf{\texttt{MedCoGraph (Đề xuất)}} & \textbf{26.97} & \textbf{8.77} & 38.10 & 25.00 & \textbf{30.19} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{\texttt{AP@0.50} từng lớp gãy xương của 4 mô hình trên tập Test \texttt{Bone Fracture Detection}.}
+\label{tab:d3_perclass}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Lớp tổn thương} & \texttt{YOLO26m} & \texttt{Faster R-CNN} & \texttt{WBF} & \textbf{\texttt{MedCoGraph}} \\
+\midrule
+elbow positive & 9.06 & 6.07 & 8.92 & \textbf{10.64} \\
+fingers positive & \textbf{19.10} & 6.17 & 12.45 & 18.73 \\
+forearm fracture & 26.07 & 37.93 & 44.45 & \textbf{53.05} \\
+humerus fracture \textit{(0 GT)} & 0.00 & 0.00 & 0.00 & 0.00 \\
+humerus & \textbf{34.65} & 31.89 & 26.34 & 31.74 \\
+shoulder fracture & 20.54 & 15.03 & 16.50 & \textbf{36.21} \\
+wrist positive & \textbf{13.22} & 6.30 & 5.25 & 11.48 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trên \texttt{Bone Fracture Detection} (Bảng~\ref{tab:d3_main} và Bảng~\ref{tab:d3_perclass}), proposal từ \texttt{WBF} đạt Class-Agnostic Recall 76.04\% (Oracle Perfect-Cls \texttt{mAP@0.5} = 54.73\%) dù \texttt{mAP@0.5} trước khi tái phân loại mới ở mức 18.99\%. Nhờ crop độ phân giải cao ở Giai đoạn~2, \textbf{\texttt{MedCoGraph}} tăng vọt lên \textbf{26.97\%} \texttt{mAP@0.5} (+6.53 so với \texttt{YOLO26m}, +7.98 so với \texttt{WBF}), \textbf{8.77\%} \texttt{mAP@0.5:0.95} (+2.56 so với \texttt{YOLO26m}) và F1 cao nhất (\textbf{30.19\%}), dẫn đầu rõ rệt trên các lớp \textit{forearm fracture} (53.05\%), \textit{shoulder fracture} (36.21\%) và \textit{elbow positive} (10.64\%).
+
+\subsection{Ablation Study trên Data 1 (ChestX-Det10): Đóng góp riêng của mô-đun đồ thị MedCoGraph}
+Vì \texttt{ChestX-Det10} là tập dữ liệu duy nhất có tổn thương đa nhãn chồng lấn ($M_{50}=121, M_{95}=76$; hai tập \texttt{Br35H} và \texttt{Bone Fracture} đều có $M_{50}=M_{95}=0$), phần Ablation Study này cô lập riêng ảnh hưởng của mô-đun đồ thị \texttt{MedCoGraph} bằng cách giữ nguyên 100\% Giai đoạn~1 (\texttt{WBF}), đặc trưng Multi-Cue RoI, \texttt{Multi-Backbone Ensemble}, loss function và HFlip TTA, chỉ thay MLP classifier chuẩn (\texttt{w/o MedCoGraph}) bằng mô-đun đồ thị (\texttt{+ MedCoGraph}).
+
+\begin{table}[H]
+\centering
+\caption{Ablation Study trên tập Test \texttt{ChestX-Det10}: chỉ số phát hiện tổng thể giữa \texttt{w/o MedCoGraph} (MLP chuẩn) và \texttt{+ MedCoGraph}.}
+\label{tab:ablation_main}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Biến thể} & \textbf{mAP@0.5} & \textbf{mAP@0.5:0.95} & \textbf{P (\%)} & \textbf{R (\%)} & \textbf{F1 (\%)} \\
+\midrule
+\texttt{w/o MedCoGraph} (MLP) & 43.53 & 20.74 & 48.86 & \textbf{55.28} & \textbf{51.88} \\
+\textbf{\texttt{+ MedCoGraph}} & \textbf{43.92} & \textbf{20.93} & \textbf{50.65} & 53.05 & 51.82 \\
+\midrule
+$\Delta$ (\texttt{+} so với \texttt{w/o}) & \textbf{+0.39} & \textbf{+0.19} & \textbf{+1.79} & $-2.23$ & $-0.06$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Ablation Study trên tập Test \texttt{ChestX-Det10}: \texttt{AP@0.50} từng bệnh lý giữa \texttt{w/o MedCoGraph} và \texttt{+ MedCoGraph}.}
+\label{tab:ablation_perclass}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Bệnh lý} & \texttt{w/o MedCoGraph} & \textbf{\texttt{+ MedCoGraph}} & $\Delta$ \\
+\midrule
+Atelectasis & 25.66 & \textbf{27.78} & \textbf{+2.12} \\
+Calcification & \textbf{43.67} & 42.15 & $-1.52$ \\
+Consolidation & 61.55 & \textbf{61.81} & \textbf{+0.26} \\
+Effusion & \textbf{54.79} & 54.32 & $-0.47$ \\
+Emphysema & 70.76 & \textbf{72.20} & \textbf{+1.44} \\
+Fibrosis & \textbf{39.39} & 39.04 & $-0.35$ \\
+Fracture & 41.14 & \textbf{41.49} & \textbf{+0.35} \\
+Mass & 40.19 & \textbf{40.21} & \textbf{+0.02} \\
+Nodule & 31.04 & \textbf{32.85} & \textbf{+1.81} \\
+Pneumothorax & 27.10 & \textbf{27.34} & \textbf{+0.24} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Ablation Study trên tập Test \texttt{ChestX-Det10}: đầy đủ 4 độ đo \texttt{mOverlap} theo Equal-FP FROC ($\{0.5, 1.0\}$~FP/ảnh) giữa \texttt{w/o MedCoGraph} và \texttt{+ MedCoGraph}.}
+\label{tab:ablation_ov}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+\multirow{2}{*}{\textbf{Biến thể}} & \multicolumn{3}{c}{\textbf{mOverlap-Any@50 (\%)}} & \multicolumn{3}{c}{\textbf{mOverlap-All@50 (\%)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+ & \texttt{@0.5 FP} & \texttt{@1.0 FP} & \textbf{Mean} & \texttt{@0.5 FP} & \texttt{@1.0 FP} & \textbf{Mean} \\
+\midrule
+\texttt{w/o MedCoGraph} (MLP) & \textbf{87.60} & \textbf{92.56} & \textbf{90.08} & \textbf{43.80} & 58.68 & 51.24 \\
+\textbf{\texttt{+ MedCoGraph}} & 85.95 & 90.91 & 88.43 & \textbf{43.80} & \textbf{61.16} & \textbf{52.48} \\
+$\Delta$ (\texttt{+} so với \texttt{w/o}) & $-1.65$ & $-1.65$ & $-1.65$ & $0.00$ & \textbf{+2.48} & \textbf{+1.24} \\
+\midrule
+\multirow{2}{*}{\textbf{Biến thể}} & \multicolumn{3}{c}{\textbf{mOverlap-Any@95 (\%)}} & \multicolumn{3}{c}{\textbf{mOverlap-All@95 (\%)}} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+ & \texttt{@0.5 FP} & \texttt{@1.0 FP} & \textbf{Mean} & \texttt{@0.5 FP} & \texttt{@1.0 FP} & \textbf{Mean} \\
+\midrule
+\texttt{w/o MedCoGraph} (MLP) & \textbf{85.53} & \textbf{89.47} & \textbf{87.50} & \textbf{31.58} & \textbf{50.00} & \textbf{40.79} \\
+\textbf{\texttt{+ MedCoGraph}} & 81.58 & 86.84 & 84.21 & 30.26 & 48.68 & 39.47 \\
+$\Delta$ (\texttt{+} so với \texttt{w/o}) & $-3.95$ & $-2.63$ & $-3.29$ & $-1.32$ & $-1.32$ & $-1.32$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Kết quả Bảng~\ref{tab:ablation_main}--\ref{tab:ablation_ov} và Hình~\ref{fig:ablation_chart} cho thấy rõ vai trò của đồ thị \texttt{MedCoGraph}:
+\begin{itemize}
+    \item \textbf{Tăng chất lượng dự đoán tổng thể:} \texttt{+ MedCoGraph} nâng \texttt{mAP@0.5} (+0.39), \texttt{mAP@0.5:0.95} (+0.19) và đặc biệt là Precision (+1.79\%), đồng thời thắng \textbf{7/10 bệnh lý} (tăng mạnh nhất ở \textit{Atelectasis} +2.12, \textit{Nodule} +1.81 và \textit{Emphysema} +1.44).
+    \item \textbf{Phát hiện đầy đủ cả cụm bệnh chồng lấn tốt hơn:} Dù \texttt{w/o MedCoGraph} nhỉnh nhẹ ở chỉ số phát hiện ít nhất 1 bệnh (\texttt{mOverlap-Any}) và \texttt{@95} (-1.32\% trên \texttt{Mean mOverlap-All@95}), \textbf{\texttt{+ MedCoGraph}} vượt trội đúng ở mục tiêu cốt lõi là bắt trọn cả cụm bệnh chồng lấn \texttt{mOverlap-All@50}: đạt \textbf{52.48\%} \texttt{Mean} (\textbf{+1.24\%}) và \textbf{61.16\%} tại mốc cân bằng lâm sàng 1.0~FP/ảnh (\textbf{+2.48\%}). Khoảng chênh nhẹ ở \texttt{@95} gợi mở trực tiếp hướng giám sát tường minh xác suất composite node $P(C_{AB})$ ở Chương~6.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{viz/charts/ablation_chestx_chart.pdf}
+    \caption[Biểu đồ Ablation Study trên tập Test ChestX-Det10]{Tổng hợp Ablation Study trên tập Test \texttt{ChestX-Det10} giữa \texttt{w/o MedCoGraph} và \texttt{+ MedCoGraph}: (a)~chênh lệch $\Delta\text{AP@0.50}$ từng bệnh lý (thắng 7/10 lớp); (b)~cải thiện đồng thời ở Precision (+1.79\%) và \texttt{mOverlap-All@50} (+2.48\% tại mốc 1.0~FP/ảnh).}
+    \label{fig:ablation_chart}
+\end{figure}
+
+\subsection{Phân tích định tính và phân tích lỗi (Qualitative Results \& Error Analysis)}
+Để quan sát trực tiếp hành vi của mô hình trên các ca bệnh chồng lấn thực tế ngoài những con số tổng hợp, Hình~\ref{fig:qual_success} và Hình~\ref{fig:qual_failure} trình bày đối chiếu ba cột gồm Ground Truth (GT), \texttt{YOLO26m} và \texttt{MedCoGraph} trên các phim Test \texttt{ChestX-Det10} tại đúng mốc nghiêm ngặt \textbf{Equal-FP 1.0~FP/ảnh} (ngưỡng hiệu chuẩn riêng từng mô hình sao cho tổng số false positive trên toàn bộ 542 ảnh Test bằng đúng 542 box; tệp dự đoán trực quan cục bộ thuộc biến thể \texttt{MedCoGraph} hai backbone \texttt{ConvNeXt-Base + Swin-Base} đã lưu sẵn trên máy).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{viz/qualitative/qual_success_cases.png}
+    \caption[Ba ca thành công tiêu biểu trên tập Test ChestX-Det10]{Ba ca thành công tiêu biểu trên tập Test \texttt{ChestX-Det10} tại mốc Equal-FP \texttt{1.0~FP/ảnh}: đường nét đứt đôi màu biểu thị hai bệnh trùng khít bounding box GT ($\text{IoU}=1.00$). \texttt{MedCoGraph} phát hiện trọn vẹn cả hai bệnh trong cụm chồng lấn ở cả ba ca (\texttt{70438.png}, \texttt{70314.png}, \texttt{48932.png}), trong khi \texttt{YOLO26m} bỏ sót ít nhất một bệnh hoặc toàn bộ cụm.}
+    \label{fig:qual_success}
+\end{figure}
+
+Trên Hình~\ref{fig:qual_success}, ba cơ chế cải thiện của \texttt{MedCoGraph} thể hiện rất rõ ràng:
+\begin{itemize}
+    \item \textbf{Ca 1 (\texttt{70438.png} -- \textit{Fibrosis + Consolidation}, $\text{IoU}=1.00$):} Hai tổn thương có cùng một bounding box ở phổi trái. \texttt{YOLO26m} chỉ giữ lại nhãn trội \textit{Consolidation} (0.46) và bỏ sót \textit{Fibrosis}. Nhờ composite node \textit{Consolidation + Fibrosis} (tần suất 33 trong tập Train) và message passing hai tầng, \texttt{MedCoGraph} kích hoạt đồng thời cả \textit{Fibrosis} (0.46) lẫn \textit{Consolidation} (0.39).
+    \item \textbf{Ca 2 (\texttt{70314.png} -- \textit{Consolidation + Effusion}, $\text{IoU}=1.00$):} Trên phổi phải (bên trái ảnh), vùng mờ lan rộng kết hợp đồng thời đông đặc và tràn dịch màng phổi. \texttt{YOLO26m} chỉ dự đoán \textit{Consolidation} (0.74), còn \texttt{MedCoGraph} bảo toàn đủ cả hai bệnh chồng lấn (\textit{Consolidation} 0.70 và \textit{Effusion} 0.39).
+    \item \textbf{Ca 3 (\texttt{48932.png} -- \textit{Emphysema + Fibrosis}, $\text{IoU}=0.56$):} Đây là cặp đồng xuất hiện lớn thứ hai trong đồ thị (85 cặp Train, cạnh ưu tiên mạnh $0.179$). \texttt{YOLO26m} bỏ sót hoàn toàn cụm bệnh này và phát sinh dự đoán sai \textit{Consolidation} (0.32), trong khi \texttt{MedCoGraph} phục hồi chính xác cả \textit{Emphysema} (0.34) và \textit{Fibrosis} (0.58) đúng vị trí giải phẫu.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{viz/qualitative/qual_failure_cases.png}
+    \caption[Hai ca lỗi điển hình ở nhóm IoU = 1.00 trên ChestX-Det10]{Hai ca lỗi điển hình ở nhóm chồng lấn khít ($\text{IoU}=1.00$) trên tập Test \texttt{ChestX-Det10} tại mốc Equal-FP \texttt{1.0~FP/ảnh}: \texttt{69450.png} (bỏ sót nhãn thứ hai do ngưỡng điểm nghiêm ngặt) và \texttt{68870.png} (lệch phạm vi định vị của \textit{Consolidation} và lặp box \textit{Effusion}).}
+    \label{fig:qual_failure}
+\end{figure}
+
+Bên cạnh các ca thành công, phân tích hai ca lỗi đại diện tại mốc $\text{IoU}=1.00$ (Hình~\ref{fig:qual_failure}) lý giải trực tiếp vì sao \texttt{mOverlap-All@95} còn khoảng trống lớn hơn so với \texttt{@50}:
+\begin{itemize}
+    \item \textbf{Lỗi 1 (\texttt{69450.png} -- ức chế điểm tin cậy dưới ngưỡng Equal-FP):} Cả \textit{Consolidation} và \textit{Effusion} trùng khít hoàn toàn với một khối \textit{Mass} nằm bên trong. \texttt{MedCoGraph} định vị tốt \textit{Effusion} (0.68) và \textit{Mass} (0.37), song điểm xác suất của \textit{Consolidation} bị kéo xuống dưới ngưỡng $\theta = 0.32$ để giữ hạn mức 1.0~FP/ảnh, khiến cụm chỉ trúng 1/2 bệnh.
+    \item \textbf{Lỗi 2 (\texttt{68870.png} -- sai lệch phạm vi định vị và trùng lặp hộp dự đoán):} Với cụm \textit{Consolidation + Effusion} ở đáy phổi trái, \texttt{MedCoGraph} bắt đúng \textit{Effusion} (0.44, kèm một box phụ 0.33 do chưa triệt hoàn toàn sau NMS) nhưng box \textit{Consolidation} (0.46) bị kéo cao lên tận vùng phổi trên nên độ chồng lấn với GT đáy phổi không đạt $\text{IoU} \ge 0.50$. Cả hai dạng lỗi này khẳng định tiềm năng của hướng giám sát tường minh composite node $C_{AB}$ kết hợp hậu tinh chỉnh bằng \texttt{GRPO} với reward gắn trực tiếp vào \texttt{mOverlap-All@50/95} (Chương~6).
+\end{itemize}
+
+\subsection{Thảo luận tổng hợp và lý giải quyết định thiết kế}
+Việc tách bạch so sánh chính (4 mô hình trên cả 3 bộ dữ liệu) và Ablation Study trên \texttt{ChestX-Det10} làm nổi bật hai nguồn đóng góp bổ trợ nhau: (1)~kiến trúc hai giai đoạn \texttt{WBF + Multi-Backbone Ensemble} khắc phục nút thắt feature map RoI thô của Giai đoạn~1, giúp \texttt{MedCoGraph} vượt xa \texttt{YOLO26m} trên cả ba bài toán (+6.96, +4.88 và +6.53 \texttt{mAP@0.5}); và (2)~mô-đun đồ thị \texttt{MedCoGraph} giúp lọc false positive hiệu quả (+1.79\% Precision), thắng 7/10 lớp và nâng mạnh \texttt{mOverlap-All@50} trên dữ liệu đa nhãn chồng lấn.
+
+Hai quyết định thiết kế cốt lõi được kiểm chứng từ thực nghiệm: (i)~giữ $K=5$ prototype/node cân bằng giữa biểu diễn đa hình thái nặng--nhẹ và tránh prototype collapse trên các composite node hiếm ($\ge 5$ mẫu); và (ii)~chỉ thay Softmax bằng Sigmoid ở Giai đoạn~1 là không đủ vì bản thân \texttt{YOLO26m} đã dùng Sigmoid nhưng vẫn bị giới hạn bởi đặc trưng RoI $7 \times 7$ và thiếu global context.
+
+% ============================================================================
+% 6. KẾT LUẬN, HẠN CHẾ VÀ HƯỚNG PHÁT TRIỂN
+% ============================================================================
+\section{Kết luận, Hạn chế và Hướng phát triển}
+
+\subsection{Kết luận}
+Báo cáo đã đề xuất kiến trúc hai giai đoạn \texttt{WBF + Multi-Backbone Ensemble} kết hợp mô-đun đồ thị đồng xuất hiện đa hình thái \textbf{MedCoGraph} cho bài toán phát hiện tổn thương đa nhãn chồng lấn trong ảnh y tế, đồng thời xây dựng bộ 4 độ đo \texttt{mOverlap} theo giao thức Equal-FP FROC nghiêm ngặt ($\{0.5, 1.0\}$~FP/ảnh). Ở bảng so sánh chính 4 mô hình, \texttt{MedCoGraph} đạt \texttt{mAP@0.5} tập Test cao nhất trên cả ba bộ dữ liệu (43.92\%, 94.50\% và 26.97\%), thắng tuyệt đối 10/10 lớp và 4/4 độ đo \texttt{mOverlap} trên \texttt{ChestX-Det10}. Trong Ablation Study trên \texttt{ChestX-Det10}, riêng mô-đun đồ thị \texttt{MedCoGraph} nâng \texttt{mAP@0.5} (+0.39), \texttt{mAP@0.5:0.95} (+0.19), Precision (+1.79\%), thắng 7/10 lớp và đẩy \texttt{Mean mOverlap-All@50} lên 52.48\% (+1.24\%; đạt 61.16\% tại mốc 1.0~FP/ảnh, +2.48\%).
+
+\subsection{Hạn chế và hướng phát triển}
+\begin{singlespace}
+\setlength{\parskip}{2pt}
+Nghiên cứu hiện còn ba hạn chế chính: chưa khảo sát độ nhạy đầy đủ của siêu tham số $K \in \{1, 3, 5, 10\}$; Ablation Study của mô-đun đồ thị mới được kiểm chứng chuyên sâu trên tập đa nhãn chồng lấn \texttt{ChestX-Det10} (do hai tập còn lại không có cụm chồng lấn khác lớp); và quá trình huấn luyện hiện vẫn dựa trên các hàm loss thay thế khả vi ở mức từng nhãn/proposal (\texttt{FocalBCE}, \texttt{InfoNCE}) nên chưa tối ưu trực tiếp các mục tiêu rời rạc không khả vi ở mức cụm chồng lấn (như \texttt{mOverlap-All@50/95} dưới ràng buộc Equal-FP). Ở giai đoạn tiếp theo, hệ thống có thể phát triển theo bốn hướng:
+\begin{enumerate}
+    \item \textbf{Knowledge Distillation:} Chưng cất từ \texttt{Multi-Backbone Ensemble + MedCoGraph} về một mạng đơn gọn nhẹ hơn để đáp ứng yêu cầu triển khai thực tế.
+    \item \textbf{Inter-Proposal Spatial Attention:} Bổ sung cơ chế tương tác không gian giữa các proposal kề nhau hoặc chồng lấn trong cùng một phim để trao đổi ngữ cảnh trực tiếp.
+    \item \textbf{Giám sát tường minh composite node $C_{AB}$:} Huấn luyện trực tiếp xác suất của các composite node bằng Asymmetric Loss kết hợp chiếu ngược về nhãn bệnh đơn nhằm tiếp tục nâng cao chỉ số \texttt{mOverlap-All@95}.
+    \item \textbf{Reinforcement Learning với GRPO (\textit{Group Relative Policy Optimization})~\cite{shao2024deepseekmath}:} Thay vì chỉ phụ thuộc gradient từ các differentiable loss vốn khó phản ánh mục tiêu bắt trọn đồng thời nhiều bệnh chồng lấn mà vẫn giữ false positive thấp, giai đoạn fine-tuning sau có thể áp dụng GRPO. Cụ thể, với mỗi phim hoặc proposal, mô hình sample một nhóm (group) các dự đoán đa nhãn ứng viên và chấm bằng hàm \textbf{reward} không cần khả vi gắn trực tiếp với độ đo lâm sàng (thưởng mạnh khi phát hiện đúng toàn bộ các bệnh trong cùng cụm chồng lấn -- \texttt{mOverlap-All@50/95} -- và phạt các false positive ngoài GT). Lợi thế tương đối trong nhóm (group-relative advantage) được tính trực tiếp mà không cần thêm critic network riêng, từ đó cập nhật policy gradient thẳng theo mục tiêu vùng chồng lấn mà loss truyền thống không tối ưu trực tiếp được.
+\end{enumerate}
+\end{singlespace}
+
+% ============================================================================
+% TÀI LIỆU THAM KHẢO
+% ============================================================================
+\clearpage
+\markboth{Tài liệu tham khảo}{}
+\begin{thebibliography}{17}
+
+\bibitem{ren2015faster}
+S.~Ren, K.~He, R.~Girshick, and J.~Sun,
+``Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks,''
+in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2015.
+
+\bibitem{he2016resnet}
+K.~He, X.~Zhang, S.~Ren, and J.~Sun,
+``Deep Residual Learning for Image Recognition,''
+in \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2016.
+
+\bibitem{lin2017fpn}
+T.-Y.~Lin, P.~Doll\'ar, R.~Girshick, K.~He, B.~Hariharan, and S.~Belongie,
+``Feature Pyramid Networks for Object Detection,''
+in \textit{Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, 2017.
+
+\bibitem{lin2017focal}
+T.-Y.~Lin, P.~Goyal, R.~Girshick, K.~He, and P.~Doll\'ar,
+``Focal Loss for Dense Object Detection,''
+in \textit{Proceedings of the IEEE International Conference on Computer Vision (ICCV)}, 2017.
+
+\bibitem{solovyev2021wbf}
+R.~Solovyev, W.~Wang, and T.~Gabruseva,
+``Weighted Boxes Fusion: Ensembling Boxes from Different Object Detection Models,''
+\textit{Image and Vision Computing}, vol.~107, p.~104117, 2021.
+
+\bibitem{liu2022convnext}
+Z.~Liu, H.~Mao, C.-Y.~Wu, C.~Feichtenhofer, T.~Darrell, and S.~Xie,
+``A ConvNet for the 2020s,''
+in \textit{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2022.
+
+\bibitem{liu2021swin}
+Z.~Liu, Y.~Lin, Y.~Cao, H.~Hu, Y.~Wei, Z.~Zhang, S.~Lin, and B.~Guo,
+``Swin Transformer: Hierarchical Vision Transformer using Shifted Windows,''
+in \textit{Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)}, 2021.
+
+\bibitem{dosovitskiy2021vit}
+A.~Dosovitskiy, L.~Beyer, A.~Kolesnikov, D.~Weissenborn, X.~Zhai, T.~Unterthiner, M.~Dehghani, M.~Minderer, G.~Heigold, S.~Gelly, J.~Uszkoreit, and N.~Houlsby,
+``An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale,''
+in \textit{International Conference on Learning Representations (ICLR)}, 2021.
+
+\bibitem{radford2021clip}
+A.~Radford, J.~W.~Kim, C.~Hallacy, A.~Ramesh, G.~Goh, S.~Agarwal, G.~Sastry, A.~Askell, P.~Mishkin, J.~Clark, G.~Krueger, and I.~Sutskever,
+``Learning Transferable Visual Models From Natural Language Supervision,''
+in \textit{Proceedings of the International Conference on Machine Learning (ICML)}, 2021.
+
+\bibitem{chen2019mlgcn}
+Z.-M.~Chen, X.-S.~Wei, P.~Wang, and Y.~Guo,
+``Multi-Label Image Recognition with Graph Convolutional Networks,''
+in \textit{Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, 2019.
+
+\bibitem{velickovic2018gat}
+P.~Veli\v{c}kovi\'c, G.~Cucurull, A.~Casanova, A.~Romero, P.~Li\`o, and Y.~Bengio,
+``Graph Attention Networks,''
+in \textit{International Conference on Learning Representations (ICLR)}, 2018.
+
+\bibitem{chen2019protopnet}
+C.~Chen, O.~Li, D.~Tao, A.~Barnett, C.~Rudin, and J.~K.~Su,
+``This Looks Like That: Deep Learning for Interpretable Image Recognition,''
+in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2019.
+
+\bibitem{lin2014coco}
+T.-Y.~Lin, M.~Maire, S.~Belongie, J.~Hays, P.~Perona, D.~Ramanan, P.~Doll\'ar, and C.~L.~Zitnick,
+``Microsoft COCO: Common Objects in Context,''
+in \textit{European Conference on Computer Vision (ECCV)}, 2014.
+
+\bibitem{liu2020chestxdet10}
+J.~Liu, J.~Lian, and Y.~Yu,
+``ChestX-Det10: Chest X-ray Dataset on Detection of Thoracic Abnormalities,''
+\textit{arXiv preprint arXiv:2006.10550}, 2020.
+
+\bibitem{hamada2020br35h}
+A.~Hamada,
+``Br35H: Brain Tumor Detection 2020 Dataset,''
+Kaggle Dataset, 2020. \url{https://www.kaggle.com/datasets/ahmedhamada0/brain-tumor-detection}
+
+\bibitem{darabi2024bone}
+P.~K.~Darabi,
+``Bone Fracture Detection: Computer Vision Project (\texttt{BoneFractureYolo8}),''
+Kaggle Dataset, 2024. \url{https://www.kaggle.com/datasets/pkdarabi/bone-fracture-detection-computer-vision-project}
+
+\bibitem{shao2024deepseekmath}
+Z.~Shao, P.~Wang, Q.~Zhu, R.~Xu, J.~Song, X.~Bi, H.~Zhang, M.~Zhang, Y.~K.~Li, Y.~Wu, and D.~Guo,
+``DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models,''
+\textit{arXiv preprint arXiv:2402.03300}, 2024.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,191 @@
+\documentclass[border=16pt, tikz]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{import}
+\subimport{./layers/}{init}
+\usetikzlibrary{3d,calc,fit,backgrounds,arrows.meta}
+
+% Colorblind-safe academic palette (consistent across Figs. 3, 4, 5)
+\def\MOneFill{rgb:red,43;green,91;blue,132;white,110}
+\def\MOneBand{rgb:red,43;green,91;blue,132;white,20}
+\def\MTwoFill{rgb:red,180;green,83;blue,9;white,120}
+\def\MTwoBand{rgb:red,180;green,83;blue,9;white,25}
+\def\WbfBallColor{rgb:red,15;green,118;blue,110}
+\def\OutBoxColor{rgb:red,21;green,128;blue,61;white,110}
+
+\definecolor{s1Border}{HTML}{2B5B84}
+\definecolor{s1Fill}{HTML}{EEF4FA}
+\definecolor{mgBorder}{HTML}{B45309}
+\definecolor{mgFill}{HTML}{FFF7E8}
+\definecolor{s2Border}{HTML}{0F766E}
+\definecolor{s2Fill}{HTML}{EBF8F5}
+\definecolor{outBorder}{HTML}{15803D}
+\definecolor{outFill}{HTML}{ECFDF5}
+\definecolor{compBorder}{HTML}{6D28D9}
+\definecolor{compFill}{HTML}{F3E8FF}
+\definecolor{textDark}{HTML}{0F172A}
+\definecolor{textMuted}{HTML}{475569}
+\definecolor{gridLight}{HTML}{CBD5E1}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily,
+    >=Stealth,
+    flow/.style={->, line width=1.25pt, draw=textDark, line cap=round, line join=round},
+    flowLine/.style={line width=1.25pt, draw=textDark, line cap=round, line join=round},
+    subLbl/.style={font=\sffamily\footnotesize, text=textDark, align=center},
+    stageBox/.style 2 args={rounded corners=6pt, draw=#1, dashed, line width=0.95pt, fill=#2}
+]
+
+% ============================================================
+% 1. INPUT: 3D Stylized X-ray Plane
+% ============================================================
+\begin{scope}[shift={(-2.6,0,0)}, canvas is zy plane at x=0]
+    \fill[black!86] (-1.65,-1.65) rectangle (1.65,1.65);
+    \draw[white!75, line width=0.9pt] (-1.65,-1.65) rectangle (1.65,1.65);
+    \fill[black!55] (-0.56,0.10) ellipse (0.45 and 1.00);
+    \fill[black!55] ( 0.56,0.10) ellipse (0.45 and 1.00);
+    \draw[white!45, line width=0.65pt] (0,-1.05) -- (0,1.18);
+    \foreach \ry in {0.78,0.34,-0.10,-0.54} {
+        \draw[white!32, line width=0.55pt] (-1.02,\ry+0.12) to[bend left=18] (0,\ry) to[bend left=18] (1.02,\ry+0.12);
+    }
+\end{scope}
+\node[subLbl] (inpLbl) at (-2.6, -2.72) {\textbf{Input X-ray}\\[-1pt]{\scriptsize\color{textMuted} Orig + HFlip}\\[-1pt]{\scriptsize\color{textMuted} (Multi-View)}};
+
+% ============================================================
+% 2. TOP BRANCH: Model 1 (YOLO26m — One-Stage Pyramid)
+% ============================================================
+\pic[shift={(0.9, 3.05, 0)}] at (0,0,0) {RightBandedBox={
+    name=y1, caption=, fill=\MOneFill, bandfill=\MOneBand,
+    height=13, width=2.4, depth=13, opacity=0.78, bandopacity=0.88
+}};
+\pic[shift={(1.45, 0, 0)}] at (y1-east) {RightBandedBox={
+    name=y2, caption=, fill=\MOneFill, bandfill=\MOneBand,
+    height=10, width=2.8, depth=10, opacity=0.78, bandopacity=0.88
+}};
+\pic[shift={(1.45, 0, 0)}] at (y2-east) {RightBandedBox={
+    name=y3, caption=, fill=\MOneFill, bandfill=\MOneBand,
+    height=7.5, width=3.2, depth=7.5, opacity=0.82, bandopacity=0.92
+}};
+\node[subLbl] (yLbl) at ($(y2-south |- y1-nearsouthwest)+(0, -0.68)$)
+    {\textbf{Model 1: YOLO26m} {\scriptsize\color{textMuted}(One-stage, Sigmoid, 21.8M)}\\[-1pt]
+     {\scriptsize\color{s1Border} High-Precision Boxes $\{b_i^{(1)}, s_i^{(1)}\}$}};
+
+% ============================================================
+% 3. BOTTOM BRANCH: Model 2 (Faster R-CNN R50-FPN v2)
+% ============================================================
+\pic[shift={(0.9, -3.05, 0)}] at (0,0,0) {RightBandedBox={
+    name=f1, caption=, fill=\MTwoFill, bandfill=\MTwoBand,
+    height=13, width=2.6, depth=13, opacity=0.78, bandopacity=0.88
+}};
+\pic[shift={(1.45, 0, 0)}] at (f1-east) {Box={
+    name=f2, caption=, fill=\MTwoFill,
+    height=10, width=2.6, depth=10, opacity=0.78
+}};
+\pic[shift={(1.45, 0, 0)}] at (f2-east) {RightBandedBox={
+    name=f3, caption=, fill=\MTwoFill, bandfill=\MTwoBand,
+    height=7.5, width=3.4, depth=7.5, opacity=0.82, bandopacity=0.92
+}};
+\node[subLbl] (fLbl) at ($(f2-south |- f1-nearsouthwest)+(0, -0.68)$)
+    {\textbf{Model 2: Faster R-CNN} {\scriptsize\color{textMuted}(R50-FPN v2, 43.3M)}\\[-1pt]
+     {\scriptsize\color{mgBorder} High-Recall Boxes $\{b_j^{(2)}, s_j^{(2)}\}$}};
+
+% Background frames for Model 1 & Model 2 (completely clear of Model 3 frame)
+\begin{scope}[on background layer]
+    \node[stageBox={s1Border}{s1Fill},
+          fit=(y1-farnorthwest)(y1-nearsouthwest)(y3-farnortheast)(y3-nearsoutheast)(yLbl),
+          inner xsep=15pt, inner ysep=12pt] (yFrame) {};
+    \node[stageBox={mgBorder}{mgFill},
+          fit=(f1-farnorthwest)(f1-nearsouthwest)(f3-farnortheast)(f3-nearsoutheast)(fLbl),
+          inner xsep=15pt, inner ysep=12pt] (fFrame) {};
+\end{scope}
+
+% ============================================================
+% 4. RIGHT-CENTER: Model 3 — WBF Ball + Merged Proposals Cube
+% ============================================================
+\pic[shift={(4.45, 0, 0)}] at ($(y3-east)!0.5!(f3-east)$) {Ball={
+    name=wbf, fill=\WbfBallColor, opacity=0.82, radius=3.5, logo=\scalebox{0.31}{\textcolor{white}{\textbf{WBF}}}
+}};
+\node[subLbl] (wbfLbl) at ($(wbf-south)+(0,-0.88)$)
+    {\textbf{Model 3: Weighted Boxes Fusion}\\[-1pt]
+     {\scriptsize\color{s2Border} IoU $\ge 0.55$, Confidence-Weighted Avg}\\[3pt]
+     {\scriptsize\color{textMuted} $x_{\text{fused}} = \dfrac{\sum_k s_k x_k}{\sum_k s_k}$}};
+
+\pic[shift={(3.15, 0, 0)}] at (wbf-east) {Box={
+    name=propCube, caption=, fill=\OutBoxColor,
+    height=11, width=3.0, depth=11, opacity=0.80
+}};
+\node[subLbl] (propLbl) at ($(propCube-south |- propCube-nearsouthwest)+(0,-0.62)$)
+    {\textbf{Merged Proposals}\\[-1pt]{\scriptsize $\{b_i\},\, p_{\text{det}}$}};
+
+\begin{scope}[on background layer]
+    \node[stageBox={s2Border}{s2Fill},
+          fit=(wbf-north)(wbf-west)(wbfLbl)(propCube-farnortheast)(propCube-nearsoutheast)(propLbl),
+          inner xsep=18pt, inner ysep=18pt] (wbfFrame) {};
+\end{scope}
+\node[font=\sffamily\footnotesize\bfseries, text=s2Border, fill=s2Fill, inner xsep=6pt]
+    at (wbfFrame.north) {Cross-Family Proposal Merging};
+
+% ============================================================
+% 5. OUTPUT: 3D Fused Detection Plane (flush right of wbfFrame)
+% ============================================================
+\coordinate (outCenter) at ($(wbfFrame.east |- 0,0)+(2.85, 0, 0)$);
+\begin{scope}[shift={(outCenter)}, canvas is zy plane at x=0]
+    \fill[black!86] (-1.65,-1.65) rectangle (1.65,1.65);
+    \draw[outBorder, line width=1.15pt] (-1.65,-1.65) rectangle (1.65,1.65);
+    \fill[black!55] (-0.56,0.10) ellipse (0.45 and 1.00);
+    \fill[black!55] ( 0.56,0.10) ellipse (0.45 and 1.00);
+    \draw[white!40, line width=0.6pt] (0,-1.05) -- (0,1.18);
+    \foreach \ry in {0.78,0.34,-0.10,-0.54} {
+        \draw[white!28, line width=0.5pt] (-1.02,\ry+0.12) to[bend left=18] (0,\ry) to[bend left=18] (1.02,\ry+0.12);
+    }
+    \draw[s1Border!75!white, dashed, line width=0.95pt] (-1.02,-0.10) rectangle (0.28,0.95);
+    \draw[mgBorder!85!white, dashed, line width=0.95pt] (-0.86,-0.25) rectangle (0.44,0.82);
+    \draw[outBorder!90!white, solid, line width=1.45pt] (-0.95,-0.18) rectangle (0.35,0.88);
+    \draw[compBorder!85!white, dotted, line width=1.35pt] (-0.65,-0.45) rectangle (0.58,0.55);
+\end{scope}
+\node[subLbl] (outLbl) at ($(outCenter)+(0, -2.65)$) {\textbf{\color{outBorder} Stage-1 Output}\\[-1pt]{\scriptsize\color{textMuted} High-Recall RoI Candidates}};
+
+% ============================================================
+% 6. CLEAN ORTHOGONAL ARROWS (ZERO OVERLAP WITH FRAMES OR TEXT)
+% ============================================================
+% Input -> Model 1 & Model 2 bus (between Input and yFrame/fFrame)
+\coordinate (inBus) at ($(yFrame.west |- 0,0)+(-0.62, 0)$);
+\draw[flowLine] (-1.85, 0) -- (inBus);
+\draw[flow] (inBus) |- (y1-west);
+\draw[flow] (inBus) |- (f1-west);
+
+% Inside Model 1 & Model 2 pyramids
+\draw[flow] (y1-east) -- (y2-west);
+\draw[flow] (y2-east) -- (y3-west);
+\draw[flow] (f1-east) -- (f2-west);
+\draw[flow] (f2-east) -- (f3-west);
+
+% Model 1 & Model 2 -> WBF Ball (bus runs cleanly in open gap between frames)
+\coordinate (wbfBus) at ($(yFrame.east |- 0,0)!0.5!(wbfFrame.west |- 0,0)$);
+\draw[flowLine] (y3-east) -| (wbfBus);
+\draw[flowLine] (f3-east) -| (wbfBus);
+\draw[flow] (wbfBus) -- (wbf-west);
+
+% WBF -> Merged Proposals -> Output X-ray (strictly level)
+\draw[flow] (wbf-east) -- (propCube-west);
+\draw[flow] (propCube-east) -- ($(outCenter)+(-0.85, 0)$);
+
+% ============================================================
+% 7. CENTERED TOP LEGEND BAR
+% ============================================================
+\coordinate (figMid) at ($(inpLbl.west |- 0,0)!0.5!(outLbl.east |- 0,0)$);
+\node[rounded corners=4pt, draw=gridLight, fill=white, inner xsep=11pt, inner ysep=5.5pt]
+    at ($(figMid |- yFrame.north)+(0, 1.05)$) {%
+    \begin{tabular}{@{}c@{\hspace{12pt}}c@{\hspace{12pt}}c@{\hspace{12pt}}c@{\hspace{12pt}}c@{}}
+        \tikz[baseline=-0.5ex]\draw[fill=s1Fill,draw=s1Border,dashed,line width=0.9pt] (0,-0.10) rectangle (0.38,0.14);\ \scriptsize\textsf{YOLO26m Boxes} &
+        \tikz[baseline=-0.5ex]\draw[fill=mgFill,draw=mgBorder,dashed,line width=0.9pt] (0,-0.10) rectangle (0.38,0.14);\ \scriptsize\textsf{Faster R-CNN Boxes} &
+        \tikz[baseline=-0.5ex]\draw[fill=outFill,draw=outBorder,line width=1.1pt] (0,-0.10) rectangle (0.38,0.14);\ \scriptsize\textsf{WBF Fused Box} &
+        \tikz[baseline=-0.5ex]\draw[fill=compFill,draw=compBorder,dotted,line width=1.1pt] (0,-0.10) rectangle (0.38,0.14);\ \scriptsize\textsf{Co-occurring Class} &
+        \tikz[baseline=-0.5ex]\draw[->,>=Stealth,line width=1.1pt,draw=textDark] (0,0.02) -- (0.55,0.02);\ \scriptsize\textsf{Feature / Box Flow}
+    \end{tabular}%
+};
+
+\end{tikzpicture}
+\end{document}
